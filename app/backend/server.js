@@ -1,8 +1,12 @@
-let http = require('http');
+const express = require("express");
 
-http.createServer(function (req, res) {
-	res.writeHead(200, {'Content-type': 'text/plain'});
-	res.end('Hello World!');
-}).listen(80, '0.0.0.0', () => {
-	console.log('Servidor escuchando en el puerto 80');
+const app = express();
+const port = process.env.PORT || 3000;
+
+app.get("/", (req, res) => {
+  res.send("Hello World!");
+});
+
+app.listen(port, () => {
+  console.log(`Example app listening on port ${port}!`);
 });
