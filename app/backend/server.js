@@ -1,12 +1,14 @@
-const express = require("express");
+// Servidor principal para la gestión de peticiones
 
+const express = require('express');
 const app = express();
-const port = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000;
 
-app.get("/", (req, res) => {
-  res.send("Hello World!");
-});
+// JSON por defecto de la libería express
+app.use(express.json());
 
-app.listen(port, () => {
-  console.log(`Example app listening on port ${port}!`);
-});
+// Lista de enrutadores de todas las tablas
+const testRouter = require('./route/test_route');
+app.use('/test', testRouter);
+
+app.listen(PORT, () => console.log(`Servidor escuchando en el puerto ${PORT}`));
