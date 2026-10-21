@@ -1,34 +1,32 @@
-
 app/backend/node_modules/
 
-.env
-.env.*
-!.env.example
+app/backend/.env
+app/backend/.env.*
+!app/backend/.env.example
 
-logs/
-*.log
-npm-debug.log*
-yarn-debug.log*
-pnpm-debug.log*
+app/backend/logs/
+app/backend/*.log
+app/backend/npm-debug.log*
+app/backend/yarn-debug.log*
+app/backend/pnpm-debug.log*
 
-dist/
-build/
-coverage/
+app/backend/dist/
+app/backend/build/
+app/backend/coverage/
 
-.npm/
-.cache/
-.parcel-cache/
-.eslintcache
+app/backend/.npm/
+app/backend/.cache/
+app/backend/.parcel-cache/
+app/backend/.eslintcache
 
-.DS_Store
-Thumbs.db
-Desktop.ini
+app/backend/.DS_Store
+app/backend/Thumbs.db
+app/backend/Desktop.ini
 
 .vscode/
-.idea/
-*.swp
-*.swo
+app/backend/.idea/
+app/backend/*.swp
+app/backend/*.swo
 
-tmp/
-temp/
-
+app/backend/tmp/
+app/backend/temp/
