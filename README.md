@@ -6,7 +6,6 @@ El funcionamiento está inspirado en plataformas como DownDetector, pero WebSeer
 
 ## Dependencias
 
-- Docker
 - Docker Compose
 
 ## Organización del Proyecto
