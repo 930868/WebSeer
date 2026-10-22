@@ -9,7 +9,7 @@ class TestDAO {
   
   // Devuelve la tabla entera
   static async findAll() {
-    const rows = await db.any('SELECT id, name, email FROM sisinf_p3.test');
+    const rows = await db.any('SELECT id_servicio, dominio_url, nombre_servicio FROM sisinf_p3.servicio');
     return rows.map(TestVO.fromRow);
   }
 

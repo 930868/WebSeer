@@ -8,7 +8,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 
 // Lista de enrutadores de todas las tablas
-const testRouter = require('./route/test_route');
-app.use('/test', testRouter);
+const servicioRouter = require('./route/servicio_route');
+app.use('/servicios', servicioRouter);
 
 app.listen(PORT, () => console.log(`Servidor escuchando en el puerto ${PORT}`));
