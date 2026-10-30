@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acceso de administrador - WebSeer</title>
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+  <header class="barra">
+    <strong>WebSeer</strong>
+    <span>· Acceso restringido</span>
+  </header>
+
+  <main class="centro">
+    <section class="tarjeta">
+      <h1>Acceso de administrador</h1>
+      <p class="ayuda">Introduce tus credenciales para entrar al panel de administración.</p>
+
+      <p id="error" class="error" role="alert" hidden>
+        Usuario o contraseña incorrectos.
+      </p>
+
+      <form id="form-login" novalidate>
+        <label for="usuario">Usuario</label>
+        <input id="usuario" name="usuario" type="text" autocomplete="username" required>
+
+        <label for="clave">Contraseña</label>
+        <input id="clave" name="clave" type="password" autocomplete="current-password" required>
+
+        <button type="submit">Iniciar sesión</button>
+      </form>
+
+      <p class="nota">Solo personal autorizado. Esta página no está enlazada desde el sitio público.</p>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <span>WebSeer - Administración</span>
+    <span>© 2026</span>
+  </footer>
+
+  <script src="js/login.js"></script>
+</body>
+</html>
