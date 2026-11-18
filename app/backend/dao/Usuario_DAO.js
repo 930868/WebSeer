@@ -1,0 +1,41 @@
+// Data Access Object para la tabla Usuario. Utilizado como plantilla para el resto de tablas de WebSeer
+// Esta interfaz permite abstraer las peticiones SQL a la base de datos.
+
+
+const db = require('../db/pool');
+const UsuarioVO = require('../vo/Usuario_VO');
+
+class UsuarioDAO {
+  
+  // Devuelve la tabla entera
+  static async findAll() {
+    const rows = await db.any('SELECT id_usuario, email, contrasena, nombre, fecha_registro FROM sisinf_p3.usuario ORDER BY id_usuario');
+    return rows.map(row => UsuarioVO.fromRow(row));
+  }
+
+  // Devuelve la fila con identificador "id_usuario"
+  static async findById(id) {
+    const row = await db.oneOrNone('SELECT id_usuario, email, contrasena, nombre, fecha_registro FROM sisinf_p3.usuario WHERE id_usuario = $1', [id]);
+    return UsuarioVO.fromRow(row);
+  }
+
+  // Recibe un UsuarioVO y lo introduce en la tabla usuario
+  static async create(vo) {
+    const row = await db.one('INSERT INTO sisinf_p3.usuario (email, contrasena, nombre, fecha_registro) VALUES ($1, $2, $3, $4) RETURNING id_usuario, email, contrasena, nombre, fecha_registro', [vo.email, vo.contrasena, vo.nombre, vo.fecha_registro]);
+    return UsuarioVO.fromRow(row);
+  }
+
+  // Devuelve el VO actualizado o null si no existe
+  static async update(vo) {
+    const row = await db.oneOrNone('UPDATE sisinf_p3.usuario SET email = $1, contrasena = $2, nombre = $3, fecha_registro = $4 WHERE id_usuario = $5 RETURNING id_usuario, email, contrasena, nombre, fecha_registro', [vo.email, vo.contrasena, vo.nombre, vo.fecha_registro, vo.id_usuario]);
+    return UsuarioVO.fromRow(row);
+  }
+
+  // Devuelve true si se eliminó alguna fila
+  static async delete(id) {
+    const result = await db.result('DELETE FROM sisinf_p3.usuario WHERE id_usuario = $1', [id]);
+    return result.rowCount > 0;
+  }
+}
+
+module.exports = UsuarioDAO;
