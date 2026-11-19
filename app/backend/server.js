@@ -10,7 +10,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 // Enrutador global de todas las tablas
-const router = require('./router');
+const router = require('./api.router');
 app.use(router);
 
 app.listen(PORT, () => console.log(`Servidor escuchando en el puerto ${PORT}`));
