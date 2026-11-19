@@ -6,9 +6,10 @@ const express = require('express');
 const ServicioController = require('./controller/Servicio_Controller');
 const AdministradorController = require('./controller/Administrador_Controller');
 const UsuarioController = require('./controller/Usuario_Controller');
+const UsuarioComunController = require('./controller/Usuario_Comun_Controller');
 const VisitaDiariaController = require('./controller/Visita_diaria_Controller');
 const EmpresaController = require('./controller/Empresa_Controller');
-const RepresentanteController = require('./controller/Representante_Controller');
+const SolicitudAsociacionController = require('./controller/Solicitud_Asociacion_Controller');
 const TipoReporteController = require('./controller/Tipo_reporte_Controller');
 const ReporteController = require('./controller/Reporte_Controller');
 const MetricaController = require('./controller/Metrica_Controller');
@@ -27,6 +28,12 @@ router.post('/api/usuarios', UsuarioController.create);
 router.put('/api/usuarios/:id', UsuarioController.update);
 router.delete('/api/usuarios/:id', UsuarioController.remove);
 
+router.get('/api/usuarios_comunes', UsuarioComunController.getAll);
+router.get('/api/usuarios_comunes/:id', UsuarioComunController.getById);
+router.post('/api/usuarios_comunes', UsuarioComunController.create);
+router.put('/api/usuarios_comunes/:id', UsuarioComunController.update);
+router.delete('/api/usuarios_comunes/:id', UsuarioComunController.remove);
+
 router.get('/api/visitas_diarias', VisitaDiariaController.getAll);
 router.get('/api/visitas_diarias/:id', VisitaDiariaController.getById);
 router.post('/api/visitas_diarias', VisitaDiariaController.create);
@@ -39,17 +46,17 @@ router.post('/api/empresas', EmpresaController.create);
 router.put('/api/empresas/:id', EmpresaController.update);
 router.delete('/api/empresas/:id', EmpresaController.remove);
 
-router.get('/api/representantes', RepresentanteController.getAll);
-router.get('/api/representantes/:id', RepresentanteController.getById);
-router.post('/api/representantes', RepresentanteController.create);
-router.put('/api/representantes/:id', RepresentanteController.update);
-router.delete('/api/representantes/:id', RepresentanteController.remove);
-
 router.get('/api/servicios', ServicioController.getAll);
 router.get('/api/servicios/:id', ServicioController.getById);
 router.post('/api/servicios', ServicioController.create);
 router.put('/api/servicios/:id', ServicioController.update);
 router.delete('/api/servicios/:id', ServicioController.remove);
+
+router.get('/api/solicitudes_asociacion', SolicitudAsociacionController.getAll);
+router.get('/api/solicitudes_asociacion/:id', SolicitudAsociacionController.getById);
+router.post('/api/solicitudes_asociacion', SolicitudAsociacionController.create);
+router.put('/api/solicitudes_asociacion/:id', SolicitudAsociacionController.update);
+router.delete('/api/solicitudes_asociacion/:id', SolicitudAsociacionController.remove);
 
 router.get('/api/tipos_reporte', TipoReporteController.getAll);
 router.get('/api/tipos_reporte/:id', TipoReporteController.getById);

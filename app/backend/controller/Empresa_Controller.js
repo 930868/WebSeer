@@ -13,6 +13,12 @@ const parseId = (req) => {
   }
 };
 
+const datosValidos = (telefono, id_representante) => {
+  if (telefono != null && (typeof telefono !== 'string' || telefono.length > 9)) return false;
+  if (id_representante != null && (!Number.isInteger(id_representante) || id_representante <= 0)) return false;
+  return true;
+};
+
 const getAll = async (_, res, next) => {
   try {
     res.json(await EmpresaDAO.findAll());
@@ -36,11 +42,14 @@ const getById = async (req, res, next) => {
 
 const create = async (req, res, next) => {
   try {
-    const { nombre, email, telefono, estado_solicitud, fecha_solicitud, fecha_resolucion, id_admin_revisor } = req.body;
-    if (nombre == null || email == null || estado_solicitud == null || fecha_solicitud == null) {
-      return res.status(400).json({ error: 'nombre, email, estado_solicitud, fecha_solicitud son obligatorios' });
+    const { nombre, email_contacto, telefono = null, id_representante = null } = req.body;
+    if (nombre == null || email_contacto == null) {
+      return res.status(400).json({ error: 'nombre, email_contacto son obligatorios' });
     }
-    const created = await EmpresaDAO.create(new EmpresaVO({ nombre, email, telefono, estado_solicitud, fecha_solicitud, fecha_resolucion, id_admin_revisor }));
+    if (!datosValidos(telefono, id_representante)) {
+      return res.status(400).json({ error: 'telefono o id_representante no válidos' });
+    }
+    const created = await EmpresaDAO.create(new EmpresaVO({ nombre, email_contacto, telefono, id_representante }));
     res.status(201).json(created);
   } catch (err) {
     next(err);
@@ -52,11 +61,14 @@ const update = async (req, res, next) => {
     const id = parseId(req);
     if (id == null) return res.status(400).json({ error: 'Id no válido' });
 
-    const { nombre, email, telefono, estado_solicitud, fecha_solicitud, fecha_resolucion, id_admin_revisor } = req.body;
-    if (nombre == null || email == null || estado_solicitud == null || fecha_solicitud == null) {
-      return res.status(400).json({ error: 'nombre, email, estado_solicitud, fecha_solicitud son obligatorios' });
+    const { nombre, email_contacto, telefono = null, id_representante = null } = req.body;
+    if (nombre == null || email_contacto == null) {
+      return res.status(400).json({ error: 'nombre, email_contacto son obligatorios' });
     }
-    const updated = await EmpresaDAO.update(new EmpresaVO({ id_empresa: id, nombre, email, telefono, estado_solicitud, fecha_solicitud, fecha_resolucion, id_admin_revisor }));
+    if (!datosValidos(telefono, id_representante)) {
+      return res.status(400).json({ error: 'telefono o id_representante no válidos' });
+    }
+    const updated = await EmpresaDAO.update(new EmpresaVO({ id_empresa: id, nombre, email_contacto, telefono, id_representante }));
     if (updated == null) return res.status(404).json({ error: 'No encontrado' });
     res.json(updated);
   } catch (err) {

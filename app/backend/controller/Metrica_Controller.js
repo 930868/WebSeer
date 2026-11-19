@@ -36,9 +36,15 @@ const getById = async (req, res, next) => {
 
 const create = async (req, res, next) => {
   try {
-    const { id_servicio, fecha_calculo, estrellas, descripcion_estado, num_reportes } = req.body;
-    if (id_servicio == null || fecha_calculo == null || estrellas == null || num_reportes == null) {
-      return res.status(400).json({ error: 'id_servicio, fecha_calculo, estrellas, num_reportes son obligatorios' });
+    const { id_servicio, estrellas, num_reportes, fecha_calculo = null, descripcion_estado = null } = req.body;
+    if (!Number.isInteger(id_servicio) || id_servicio <= 0) {
+      return res.status(400).json({ error: 'id_servicio debe ser un entero positivo' });
+    }
+    if (!Number.isInteger(estrellas) || estrellas < 0 || estrellas > 5) {
+      return res.status(400).json({ error: 'estrellas debe ser un entero entre 0 y 5' });
+    }
+    if (!Number.isInteger(num_reportes) || num_reportes < 0) {
+      return res.status(400).json({ error: 'num_reportes debe ser un entero no negativo' });
     }
     const created = await MetricaDAO.create(new MetricaVO({ id_servicio, fecha_calculo, estrellas, descripcion_estado, num_reportes }));
     res.status(201).json(created);
@@ -52,9 +58,15 @@ const update = async (req, res, next) => {
     const id = parseId(req);
     if (id == null) return res.status(400).json({ error: 'Id no válido' });
 
-    const { id_servicio, fecha_calculo, estrellas, descripcion_estado, num_reportes } = req.body;
-    if (id_servicio == null || fecha_calculo == null || estrellas == null || num_reportes == null) {
-      return res.status(400).json({ error: 'id_servicio, fecha_calculo, estrellas, num_reportes son obligatorios' });
+    const { id_servicio, estrellas, num_reportes, fecha_calculo = null, descripcion_estado = null } = req.body;
+    if (!Number.isInteger(id_servicio) || id_servicio <= 0) {
+      return res.status(400).json({ error: 'id_servicio debe ser un entero positivo' });
+    }
+    if (!Number.isInteger(estrellas) || estrellas < 0 || estrellas > 5) {
+      return res.status(400).json({ error: 'estrellas debe ser un entero entre 0 y 5' });
+    }
+    if (!Number.isInteger(num_reportes) || num_reportes < 0) {
+      return res.status(400).json({ error: 'num_reportes debe ser un entero no negativo' });
     }
     const updated = await MetricaDAO.update(new MetricaVO({ id_metrica: id, id_servicio, fecha_calculo, estrellas, descripcion_estado, num_reportes }));
     if (updated == null) return res.status(404).json({ error: 'No encontrado' });

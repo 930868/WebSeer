@@ -5,7 +5,7 @@ class Tipo_reporteVO {
 
 	// Constructor de la clase. Utiliza filas para instanciar cualquier Tipo_reporteVO
 	constructor(row = {}) {
-      const {id_tipo, nombre, descripcion = null, gravedad} = row ?? {}
+      const {id_tipo = null, nombre = null, descripcion = null, gravedad = null} = row ?? {}
 	  this.id_tipo = id_tipo;
 	  this.nombre = nombre;
 	  this.descripcion = descripcion;
@@ -14,11 +14,7 @@ class Tipo_reporteVO {
     
 	// Construye un Value Object a partir de una fila 
 	static fromRow(row) {
-	  if (new Tipo_reporteVO(row)) {
-		return row;
-	  } else {
-		return null;
-	  }
+	  return row ? new Tipo_reporteVO(row) : null;
 	}
     
 	// Pasa el Value Object a JSON para serialización

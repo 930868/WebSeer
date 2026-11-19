@@ -5,27 +5,19 @@ class AdministradorVO {
 
 	// Constructor de la clase. Utiliza filas para instanciar cualquier AdministradorVO
 	constructor(row = {}) {
-      const {id_admin, email, contrasena, num_empresas_as, nombre, fecha_alta} = row ?? {}
+      const {id_admin = null, num_empresas_as = 0} = row ?? {}
 	  this.id_admin = id_admin;
-	  this.email = email;
-	  this.contrasena = contrasena;
 	  this.num_empresas_as = num_empresas_as;
-	  this.nombre = nombre;
-	  this.fecha_alta = fecha_alta;
 	}
     
 	// Construye un Value Object a partir de una fila 
 	static fromRow(row) {
-	  if (new AdministradorVO(row)) {
-		return row;
-	  } else {
-		return null;
-	  }
+	  return row ? new AdministradorVO(row) : null;
 	}
     
 	// Pasa el Value Object a JSON para serialización
 	toJSON() {
-	  return {id_admin: this.id_admin, email: this.email, contrasena: this.contrasena, num_empresas_as: this.num_empresas_as, nombre: this.nombre, fecha_alta: this.fecha_alta};
+	  return {id_admin: this.id_admin, num_empresas_as: this.num_empresas_as};
 	}
   }
     

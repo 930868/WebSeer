@@ -5,26 +5,24 @@ class UsuarioVO {
 
 	// Constructor de la clase. Utiliza filas para instanciar cualquier UsuarioVO
 	constructor(row = {}) {
-      const {id_usuario, email, contrasena, nombre, fecha_registro} = row ?? {}
+      const {id_usuario = null, email = null, contrasena = null, nombre = null, fecha_registro = null, activo = null, rol = null} = row ?? {}
 	  this.id_usuario = id_usuario;
 	  this.email = email;
 	  this.contrasena = contrasena;
 	  this.nombre = nombre;
 	  this.fecha_registro = fecha_registro;
+	  this.activo = activo;
+	  this.rol = rol;
 	}
     
 	// Construye un Value Object a partir de una fila 
 	static fromRow(row) {
-	  if (new UsuarioVO(row)) {
-		return row;
-	  } else {
-		return null;
-	  }
+	  return row ? new UsuarioVO(row) : null;
 	}
     
 	// Pasa el Value Object a JSON para serialización
 	toJSON() {
-	  return {id_usuario: this.id_usuario, email: this.email, contrasena: this.contrasena, nombre: this.nombre, fecha_registro: this.fecha_registro};
+	  return {id_usuario: this.id_usuario, email: this.email, contrasena: this.contrasena, nombre: this.nombre, fecha_registro: this.fecha_registro, activo: this.activo, rol: this.rol};
 	}
   }
     

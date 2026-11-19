@@ -45,9 +45,12 @@ const getById = async (req, res, next) => {
 
 const create = async (req, res, next) => {
   try {
-    const { fecha, num_visitas } = req.body;
-    if (fecha == null || num_visitas == null) {
-      return res.status(400).json({ error: 'fecha, num_visitas son obligatorios' });
+    const { fecha, num_visitas = null } = req.body;
+    if (fecha == null) {
+      return res.status(400).json({ error: 'fecha es obligatorio' });
+    }
+    if (num_visitas != null && (!Number.isInteger(num_visitas) || num_visitas < 0)) {
+      return res.status(400).json({ error: 'num_visitas debe ser un entero no negativo' });
     }
     const created = await Visita_diariaDAO.create(new Visita_diariaVO({ fecha, num_visitas }));
     res.status(201).json(created);
@@ -61,9 +64,9 @@ const update = async (req, res, next) => {
     const id = parseId(req);
     if (id == null) return res.status(400).json({ error: 'Id no válido' });
 
-    const { num_visitas } = req.body;
-    if (num_visitas == null) {
-      return res.status(400).json({ error: 'num_visitas es obligatorio' });
+    const { num_visitas = null } = req.body;
+    if (num_visitas != null && (!Number.isInteger(num_visitas) || num_visitas < 0)) {
+      return res.status(400).json({ error: 'num_visitas debe ser un entero no negativo' });
     }
     const updated = await Visita_diariaDAO.update(new Visita_diariaVO({ fecha: id, num_visitas }));
     if (updated == null) return res.status(404).json({ error: 'No encontrado' });

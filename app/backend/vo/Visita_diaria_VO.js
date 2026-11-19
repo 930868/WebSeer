@@ -5,18 +5,14 @@ class Visita_diariaVO {
 
 	// Constructor de la clase. Utiliza filas para instanciar cualquier Visita_diariaVO
 	constructor(row = {}) {
-      const {fecha, num_visitas} = row ?? {}
+      const {fecha = null, num_visitas = 0} = row ?? {}
 	  this.fecha = fecha;
 	  this.num_visitas = num_visitas;
 	}
     
 	// Construye un Value Object a partir de una fila 
 	static fromRow(row) {
-	  if (new Visita_diariaVO(row)) {
-		return row;
-	  } else {
-		return null;
-	  }
+	  return row ? new Visita_diariaVO(row) : null;
 	}
     
 	// Pasa el Value Object a JSON para serialización

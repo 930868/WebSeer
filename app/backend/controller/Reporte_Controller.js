@@ -13,6 +13,8 @@ const parseId = (req) => {
   }
 };
 
+const esId = (valor) => Number.isInteger(valor) && valor > 0;
+
 const getAll = async (_, res, next) => {
   try {
     res.json(await ReporteDAO.findAll());
@@ -36,11 +38,11 @@ const getById = async (req, res, next) => {
 
 const create = async (req, res, next) => {
   try {
-    const { user_id, id_servicio, id_tipo, fecha } = req.body;
-    if (user_id == null || id_servicio == null || id_tipo == null || fecha == null) {
-      return res.status(400).json({ error: 'user_id, id_servicio, id_tipo, fecha son obligatorios' });
+    const { id_usuario, id_servicio, id_tipo, fecha_hora = null } = req.body;
+    if (!esId(id_usuario) || !esId(id_servicio) || !esId(id_tipo)) {
+      return res.status(400).json({ error: 'id_usuario, id_servicio, id_tipo son obligatorios y deben ser enteros positivos' });
     }
-    const created = await ReporteDAO.create(new ReporteVO({ user_id, id_servicio, id_tipo, fecha }));
+    const created = await ReporteDAO.create(new ReporteVO({ id_usuario, id_servicio, id_tipo, fecha_hora }));
     res.status(201).json(created);
   } catch (err) {
     next(err);
@@ -52,11 +54,11 @@ const update = async (req, res, next) => {
     const id = parseId(req);
     if (id == null) return res.status(400).json({ error: 'Id no válido' });
 
-    const { user_id, id_servicio, id_tipo, fecha } = req.body;
-    if (user_id == null || id_servicio == null || id_tipo == null || fecha == null) {
-      return res.status(400).json({ error: 'user_id, id_servicio, id_tipo, fecha son obligatorios' });
+    const { id_usuario, id_servicio, id_tipo, fecha_hora = null } = req.body;
+    if (!esId(id_usuario) || !esId(id_servicio) || !esId(id_tipo)) {
+      return res.status(400).json({ error: 'id_usuario, id_servicio, id_tipo son obligatorios y deben ser enteros positivos' });
     }
-    const updated = await ReporteDAO.update(new ReporteVO({ id_reporte: id, user_id, id_servicio, id_tipo, fecha }));
+    const updated = await ReporteDAO.update(new ReporteVO({ id_reporte: id, id_usuario, id_servicio, id_tipo, fecha_hora }));
     if (updated == null) return res.status(404).json({ error: 'No encontrado' });
     res.json(updated);
   } catch (err) {

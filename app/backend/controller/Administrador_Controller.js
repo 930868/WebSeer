@@ -36,11 +36,14 @@ const getById = async (req, res, next) => {
 
 const create = async (req, res, next) => {
   try {
-    const { email, contrasena, num_empresas_as, nombre, fecha_alta } = req.body;
-    if (email == null || contrasena == null || num_empresas_as == null || nombre == null || fecha_alta == null) {
-      return res.status(400).json({ error: 'email, contrasena, num_empresas_as, nombre, fecha_alta son obligatorios' });
+    const { id_admin, num_empresas_as = null } = req.body;
+    if (!Number.isInteger(id_admin) || id_admin <= 0) {
+      return res.status(400).json({ error: 'id_admin debe ser un entero positivo' });
     }
-    const created = await AdministradorDAO.create(new AdministradorVO({ email, contrasena, num_empresas_as, nombre, fecha_alta }));
+    if (num_empresas_as != null && (!Number.isInteger(num_empresas_as) || num_empresas_as < 0)) {
+      return res.status(400).json({ error: 'num_empresas_as debe ser un entero no negativo' });
+    }
+    const created = await AdministradorDAO.create(new AdministradorVO({ id_admin, num_empresas_as }));
     res.status(201).json(created);
   } catch (err) {
     next(err);
@@ -52,11 +55,11 @@ const update = async (req, res, next) => {
     const id = parseId(req);
     if (id == null) return res.status(400).json({ error: 'Id no válido' });
 
-    const { email, contrasena, num_empresas_as, nombre, fecha_alta } = req.body;
-    if (email == null || contrasena == null || num_empresas_as == null || nombre == null || fecha_alta == null) {
-      return res.status(400).json({ error: 'email, contrasena, num_empresas_as, nombre, fecha_alta son obligatorios' });
+    const { num_empresas_as = null } = req.body;
+    if (num_empresas_as != null && (!Number.isInteger(num_empresas_as) || num_empresas_as < 0)) {
+      return res.status(400).json({ error: 'num_empresas_as debe ser un entero no negativo' });
     }
-    const updated = await AdministradorDAO.update(new AdministradorVO({ id_admin: id, email, contrasena, num_empresas_as, nombre, fecha_alta }));
+    const updated = await AdministradorDAO.update(new AdministradorVO({ id_admin: id, num_empresas_as }));
     if (updated == null) return res.status(404).json({ error: 'No encontrado' });
     res.json(updated);
   } catch (err) {

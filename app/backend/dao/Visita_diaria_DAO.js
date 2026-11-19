@@ -21,13 +21,13 @@ class Visita_diariaDAO {
 
   // Recibe un Visita_diariaVO y lo introduce en la tabla visita_diaria
   static async create(vo) {
-    const row = await db.one('INSERT INTO sisinf_p3.visita_diaria (fecha, num_visitas) VALUES ($1, $2) RETURNING fecha, num_visitas', [vo.fecha, vo.num_visitas]);
+    const row = await db.one('INSERT INTO sisinf_p3.visita_diaria (fecha, num_visitas) VALUES ($1, COALESCE($2, 0)) RETURNING fecha, num_visitas', [vo.fecha, vo.num_visitas]);
     return Visita_diariaVO.fromRow(row);
   }
 
   // Devuelve el VO actualizado o null si no existe
   static async update(vo) {
-    const row = await db.oneOrNone('UPDATE sisinf_p3.visita_diaria SET num_visitas = $1 WHERE fecha = $2 RETURNING fecha, num_visitas', [vo.num_visitas, vo.fecha]);
+    const row = await db.oneOrNone('UPDATE sisinf_p3.visita_diaria SET num_visitas = COALESCE($1, num_visitas) WHERE fecha = $2 RETURNING fecha, num_visitas', [vo.num_visitas, vo.fecha]);
     return Visita_diariaVO.fromRow(row);
   }
 

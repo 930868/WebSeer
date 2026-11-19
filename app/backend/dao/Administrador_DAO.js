@@ -9,25 +9,25 @@ class AdministradorDAO {
   
   // Devuelve la tabla entera
   static async findAll() {
-    const rows = await db.any('SELECT id_admin, email, contrasena, num_empresas_as, nombre, fecha_alta FROM sisinf_p3.administrador ORDER BY id_admin');
+    const rows = await db.any('SELECT id_admin, num_empresas_as FROM sisinf_p3.administrador ORDER BY id_admin');
     return rows.map(row => AdministradorVO.fromRow(row));
   }
 
   // Devuelve la fila con identificador "id_admin"
   static async findById(id) {
-    const row = await db.oneOrNone('SELECT id_admin, email, contrasena, num_empresas_as, nombre, fecha_alta FROM sisinf_p3.administrador WHERE id_admin = $1', [id]);
+    const row = await db.oneOrNone('SELECT id_admin, num_empresas_as FROM sisinf_p3.administrador WHERE id_admin = $1', [id]);
     return AdministradorVO.fromRow(row);
   }
 
   // Recibe un AdministradorVO y lo introduce en la tabla administrador
   static async create(vo) {
-    const row = await db.one('INSERT INTO sisinf_p3.administrador (email, contrasena, num_empresas_as, nombre, fecha_alta) VALUES ($1, $2, $3, $4, $5) RETURNING id_admin, email, contrasena, num_empresas_as, nombre, fecha_alta', [vo.email, vo.contrasena, vo.num_empresas_as, vo.nombre, vo.fecha_alta]);
+    const row = await db.one('INSERT INTO sisinf_p3.administrador (id_admin, num_empresas_as) VALUES ($1, COALESCE($2, 0)) RETURNING id_admin, num_empresas_as', [vo.id_admin, vo.num_empresas_as]);
     return AdministradorVO.fromRow(row);
   }
 
   // Devuelve el VO actualizado o null si no existe
   static async update(vo) {
-    const row = await db.oneOrNone('UPDATE sisinf_p3.administrador SET email = $1, contrasena = $2, num_empresas_as = $3, nombre = $4, fecha_alta = $5 WHERE id_admin = $6 RETURNING id_admin, email, contrasena, num_empresas_as, nombre, fecha_alta', [vo.email, vo.contrasena, vo.num_empresas_as, vo.nombre, vo.fecha_alta, vo.id_admin]);
+    const row = await db.oneOrNone('UPDATE sisinf_p3.administrador SET num_empresas_as = COALESCE($1, num_empresas_as) WHERE id_admin = $2 RETURNING id_admin, num_empresas_as', [vo.num_empresas_as, vo.id_admin]);
     return AdministradorVO.fromRow(row);
   }
 

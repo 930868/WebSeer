@@ -5,29 +5,22 @@ class EmpresaVO {
 
 	// Constructor de la clase. Utiliza filas para instanciar cualquier EmpresaVO
 	constructor(row = {}) {
-      const {id_empresa, nombre, email, telefono = null, estado_solicitud, fecha_solicitud, fecha_resolucion = null, id_admin_revisor = null} = row ?? {}
+      const {id_empresa = null, nombre = null, telefono = null, email_contacto = null, id_representante = null} = row ?? {}
 	  this.id_empresa = id_empresa;
 	  this.nombre = nombre;
-	  this.email = email;
 	  this.telefono = telefono;
-	  this.estado_solicitud = estado_solicitud;
-	  this.fecha_solicitud = fecha_solicitud;
-	  this.fecha_resolucion = fecha_resolucion;
-	  this.id_admin_revisor = id_admin_revisor;
+	  this.email_contacto = email_contacto;
+	  this.id_representante = id_representante;
 	}
     
 	// Construye un Value Object a partir de una fila 
 	static fromRow(row) {
-	  if (new EmpresaVO(row)) {
-		return row;
-	  } else {
-		return null;
-	  }
+	  return row ? new EmpresaVO(row) : null;
 	}
     
 	// Pasa el Value Object a JSON para serialización
 	toJSON() {
-	  return {id_empresa: this.id_empresa, nombre: this.nombre, email: this.email, telefono: this.telefono, estado_solicitud: this.estado_solicitud, fecha_solicitud: this.fecha_solicitud, fecha_resolucion: this.fecha_resolucion, id_admin_revisor: this.id_admin_revisor};
+	  return {id_empresa: this.id_empresa, nombre: this.nombre, telefono: this.telefono, email_contacto: this.email_contacto, id_representante: this.id_representante};
 	}
   }
     

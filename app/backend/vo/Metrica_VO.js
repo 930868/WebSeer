@@ -5,7 +5,7 @@ class MetricaVO {
 
 	// Constructor de la clase. Utiliza filas para instanciar cualquier MetricaVO
 	constructor(row = {}) {
-      const {id_metrica, id_servicio, fecha_calculo, estrellas, descripcion_estado = null, num_reportes} = row ?? {}
+      const {id_metrica = null, id_servicio = null, fecha_calculo = null, estrellas = null, descripcion_estado = null, num_reportes = null} = row ?? {}
 	  this.id_metrica = id_metrica;
 	  this.id_servicio = id_servicio;
 	  this.fecha_calculo = fecha_calculo;
@@ -16,11 +16,7 @@ class MetricaVO {
     
 	// Construye un Value Object a partir de una fila 
 	static fromRow(row) {
-	  if (new MetricaVO(row)) {
-		return row;
-	  } else {
-		return null;
-	  }
+	  return row ? new MetricaVO(row) : null;
 	}
     
 	// Pasa el Value Object a JSON para serialización

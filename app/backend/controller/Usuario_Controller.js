@@ -13,6 +13,12 @@ const parseId = (req) => {
   }
 };
 
+const datosValidos = (activo, rol) => {
+  if (activo != null && typeof activo !== 'boolean') return false;
+  if (rol != null && (typeof rol !== 'string' || rol.length > 64)) return false;
+  return true;
+};
+
 const getAll = async (_, res, next) => {
   try {
     res.json(await UsuarioDAO.findAll());
@@ -36,11 +42,14 @@ const getById = async (req, res, next) => {
 
 const create = async (req, res, next) => {
   try {
-    const { email, contrasena, nombre, fecha_registro } = req.body;
-    if (email == null || contrasena == null || nombre == null || fecha_registro == null) {
-      return res.status(400).json({ error: 'email, contrasena, nombre, fecha_registro son obligatorios' });
+    const { email, contrasena, nombre, fecha_registro = null, activo = null, rol = null } = req.body;
+    if (email == null || contrasena == null || nombre == null) {
+      return res.status(400).json({ error: 'email, contrasena, nombre son obligatorios' });
     }
-    const created = await UsuarioDAO.create(new UsuarioVO({ email, contrasena, nombre, fecha_registro }));
+    if (!datosValidos(activo, rol)) {
+      return res.status(400).json({ error: 'activo debe ser booleano y rol texto de máximo 64 caracteres' });
+    }
+    const created = await UsuarioDAO.create(new UsuarioVO({ email, contrasena, nombre, fecha_registro, activo, rol }));
     res.status(201).json(created);
   } catch (err) {
     next(err);
@@ -52,11 +61,14 @@ const update = async (req, res, next) => {
     const id = parseId(req);
     if (id == null) return res.status(400).json({ error: 'Id no válido' });
 
-    const { email, contrasena, nombre, fecha_registro } = req.body;
-    if (email == null || contrasena == null || nombre == null || fecha_registro == null) {
-      return res.status(400).json({ error: 'email, contrasena, nombre, fecha_registro son obligatorios' });
+    const { email, contrasena, nombre, fecha_registro = null, activo = null, rol = null } = req.body;
+    if (email == null || contrasena == null || nombre == null) {
+      return res.status(400).json({ error: 'email, contrasena, nombre son obligatorios' });
     }
-    const updated = await UsuarioDAO.update(new UsuarioVO({ id_usuario: id, email, contrasena, nombre, fecha_registro }));
+    if (!datosValidos(activo, rol)) {
+      return res.status(400).json({ error: 'activo debe ser booleano y rol texto de máximo 64 caracteres' });
+    }
+    const updated = await UsuarioDAO.update(new UsuarioVO({ id_usuario: id, email, contrasena, nombre, fecha_registro, activo, rol }));
     if (updated == null) return res.status(404).json({ error: 'No encontrado' });
     res.json(updated);
   } catch (err) {

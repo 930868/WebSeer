@@ -21,13 +21,13 @@ class MetricaDAO {
 
   // Recibe un MetricaVO y lo introduce en la tabla metrica
   static async create(vo) {
-    const row = await db.one('INSERT INTO sisinf_p3.metrica (id_servicio, fecha_calculo, estrellas, descripcion_estado, num_reportes) VALUES ($1, $2, $3, $4, $5) RETURNING id_metrica, id_servicio, fecha_calculo, estrellas, descripcion_estado, num_reportes', [vo.id_servicio, vo.fecha_calculo, vo.estrellas, vo.descripcion_estado, vo.num_reportes]);
+    const row = await db.one('INSERT INTO sisinf_p3.metrica (id_servicio, fecha_calculo, estrellas, descripcion_estado, num_reportes) VALUES ($1, COALESCE($2::date, CURRENT_DATE), $3, $4, $5) RETURNING id_metrica, id_servicio, fecha_calculo, estrellas, descripcion_estado, num_reportes', [vo.id_servicio, vo.fecha_calculo, vo.estrellas, vo.descripcion_estado, vo.num_reportes]);
     return MetricaVO.fromRow(row);
   }
 
   // Devuelve el VO actualizado o null si no existe
   static async update(vo) {
-    const row = await db.oneOrNone('UPDATE sisinf_p3.metrica SET id_servicio = $1, fecha_calculo = $2, estrellas = $3, descripcion_estado = $4, num_reportes = $5 WHERE id_metrica = $6 RETURNING id_metrica, id_servicio, fecha_calculo, estrellas, descripcion_estado, num_reportes', [vo.id_servicio, vo.fecha_calculo, vo.estrellas, vo.descripcion_estado, vo.num_reportes, vo.id_metrica]);
+    const row = await db.oneOrNone('UPDATE sisinf_p3.metrica SET id_servicio = $1, fecha_calculo = COALESCE($2::date, fecha_calculo), estrellas = $3, descripcion_estado = $4, num_reportes = $5 WHERE id_metrica = $6 RETURNING id_metrica, id_servicio, fecha_calculo, estrellas, descripcion_estado, num_reportes', [vo.id_servicio, vo.fecha_calculo, vo.estrellas, vo.descripcion_estado, vo.num_reportes, vo.id_metrica]);
     return MetricaVO.fromRow(row);
   }
 
