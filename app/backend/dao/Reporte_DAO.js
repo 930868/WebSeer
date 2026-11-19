@@ -21,13 +21,13 @@ class ReporteDAO {
 
   // Recibe un ReporteVO y lo introduce en la tabla reporte
   static async create(vo) {
-    const row = await db.one('INSERT INTO sisinf_p3.reporte (id_usuario, id_servicio, id_tipo, fecha_hora) VALUES ($1, $2, $3, COALESCE($4::date, CURRENT_DATE)) RETURNING id_reporte, id_usuario, id_servicio, id_tipo, fecha_hora', [vo.id_usuario, vo.id_servicio, vo.id_tipo, vo.fecha_hora]);
+    const row = await db.one(`INSERT INTO sisinf_p3.reporte (id_usuario, id_servicio, id_tipo, fecha_hora) VALUES ($1, $2, $3, CURRENT_TIMESTAMP) RETURNING id_reporte, id_usuario, id_servicio, id_tipo, fecha_hora`, [vo.id_usuario, vo.id_servicio, vo.id_tipo]);
     return ReporteVO.fromRow(row);
   }
 
   // Devuelve el VO actualizado o null si no existe
   static async update(vo) {
-    const row = await db.oneOrNone('UPDATE sisinf_p3.reporte SET id_usuario = $1, id_servicio = $2, id_tipo = $3, fecha_hora = COALESCE($4::date, fecha_hora) WHERE id_reporte = $5 RETURNING id_reporte, id_usuario, id_servicio, id_tipo, fecha_hora', [vo.id_usuario, vo.id_servicio, vo.id_tipo, vo.fecha_hora, vo.id_reporte]);
+    const row = await db.oneOrNone('UPDATE sisinf_p3.reporte SET id_usuario = $1, id_servicio = $2, id_tipo = $3, fecha_hora = COALESCE($4::timestamptz, fecha_hora) WHERE id_reporte = $5 RETURNING id_reporte, id_usuario, id_servicio, id_tipo, fecha_hora', [vo.id_usuario, vo.id_servicio, vo.id_tipo, vo.fecha_hora, vo.id_reporte]);
     return ReporteVO.fromRow(row);
   }
 
