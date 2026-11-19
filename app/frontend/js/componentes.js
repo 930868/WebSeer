@@ -14,7 +14,7 @@ const PANTALLA = {
   '/registro': 'Crear cuenta',
   '/about': 'Contacta con nosotros',
   '/empresa': 'Área de empresa',
-  '/empresa-servicio': 'Panel del servicio',
+  '/empresa_servicio.html': 'Panel del servicio',
   '/empresa-perfil': 'Perfil del servicio',
   '/admin/': 'Acceso restringido',
   '/admin/resumen': 'Administración',
@@ -42,7 +42,7 @@ const MENU_ADMIN = [
 const PADRE = {
   '/servicio': '/',
   '/reportar': '/',
-  '/empresa-servicio': '/empresa', /*panel de un servicio de la empresa*/
+  '/empresa_servicio.html': '/empresa', /*panel de un servicio de la empresa*/
   '/empresa-perfil': '/empresa', /*perfil y avisos de un servicio*/
   '/admin/servicio': '/admin/servicios', /*ficha de un servicio en administración*/
 };

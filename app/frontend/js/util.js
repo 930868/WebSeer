@@ -101,7 +101,7 @@ function subnavEmpresa(id, activa) {
   return `
     <nav class="subnav" aria-label="Secciones del servicio">
       <a class="volver" href="/empresa">← Mi empresa</a>
-      ${enlace(`/empresa-servicio?id=${encodeURIComponent(id)}`, 'Mi panel', 'panel')}
+      ${enlace(`/empresa_servicio.html?id=${encodeURIComponent(id)}`, 'Mi panel', 'panel')}
       ${enlace(`/empresa-perfil?id=${encodeURIComponent(id)}`, 'Perfil y avisos', 'perfil')}
     </nav>`;
 }

@@ -19,9 +19,9 @@ class UsuarioDAO {
     return UsuarioVO.fromRow(row);
   }
 
-  // Comprueba que existe un usuario y devuelve su id
-  static async authenticate(email, contrasena) {
-    const row = await db.oneOrNone(`SELECT DISTINCT id_usuario FROM sisinf_p3.usuario WHERE email = ${email} AND contrasena = ${contrasena}`);
+  // Comprueba que existe un usuario activo con esas credenciales y ese rol
+  static async authenticate(email, contrasena, rol = null) {
+    const row = await db.oneOrNone('SELECT id_usuario, email, contrasena, nombre, fecha_registro, activo, rol FROM sisinf_p3.usuario WHERE email = $1 AND contrasena = $2 AND ($3::text IS NULL OR rol = $3) AND activo IS NOT FALSE', [email, contrasena, rol]);
     return UsuarioVO.fromRow(row);
   }
 

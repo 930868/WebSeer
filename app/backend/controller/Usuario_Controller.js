@@ -95,7 +95,7 @@ const authenticateUser = async (req, res, next) => {
     if (email == null || contrasena == null) return res.status(400).json({ error: 'Campos inválidos' });
 
     const vo = await UsuarioDAO.authenticate(email, contrasena, 'comun');
-    if (vo == null) return res.status(404).json({ error: 'No encontrado' });
+    if (vo == null) return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' });
     res.json(vo);
   } catch (err) {
     next(err);
@@ -108,7 +108,7 @@ const authenticateAdmin = async (req, res, next) => {
     if (email == null || contrasena == null) return res.status(400).json({ error: 'Campos inválidos' });
 
     const vo = await UsuarioDAO.authenticate(email, contrasena, 'admin');
-    if (vo == null) return res.status(404).json({ error: 'No encontrado' });
+    if (vo == null) return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' });
     res.json(vo);
   } catch (err) {
     next(err);

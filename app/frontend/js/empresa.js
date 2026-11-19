@@ -54,7 +54,7 @@ function filaServicio(s) {
   /*Los servicios aprobados dan acceso a su panel; en los rechazados / de baja se explica el motivo*/
   let accion = '—';
   if (s.estado === 'aprobada' && s.idServicio) {
-    accion = `<a class="btn peq sec" href="/empresa-servicio?id=${encodeURIComponent(s.idServicio)}" aria-label="Ver panel de ${esc(s.servicio)}">Ver panel</a>`;
+    accion = `<a class="btn peq sec" href="/empresa_servicio.html?id=${encodeURIComponent(s.idServicio)}" aria-label="Ver panel de ${esc(s.servicio)}">Ver panel</a>`;
   }
   const motivo = s.estado === 'rechazada' && s.motivoRechazo ? `Motivo del rechazo: ${s.motivoRechazo}`
     : s.estado === 'baja' && s.motivoBaja ? `Motivo de la baja: ${s.motivoBaja}` : '';
