@@ -5,7 +5,7 @@ let servicios = [];
 
 async function cargar() {
   try {
-    const res = await fetch('/servicios');
+    const res = await fetch('/api/servicios');
     if (!res.ok) throw new Error();
     servicios = await res.json();
     estado.textContent = '';
