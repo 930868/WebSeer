@@ -1,11 +1,4 @@
 /*api.js — Capa de acceso a datos del frontend.*/
-/*Es el único fichero que habla con el backend: las páginas llaman a api.xxx()*/
-/*CONTRATO DE LA API (JSON en snake_case, igual que las columnas del*/
-/*modelo relacional de la práctica 3 y que ServicioVO)*/
-/*Sesión por cookie (credentials: 'include'). Errores: { "error": "mensaje" } con el*/
-/*código HTTP adecuado (400 datos mal, 401 sin sesión, 403 sin permiso, 404, 409 conflicto).*/
-/*El texto de "error" es el que ve el usuario en pantalla.*/
-/*PÚBLICO*/
 /*GET   /api/servicios?q=&orden=incidencias|nombre|recientes   -> [Servicio]*/
 /*GET   /api/servicios/:id        -> Servicio + { serie_24h:[24 enteros], tipos:[{id_tipo,nombre,cantidad}] }*/
 /*GET   /api/tipos_reporte       -> [{ id_tipo, nombre, gravedad, descripcion }]*/
@@ -65,8 +58,6 @@
 /*usa valores por defecto y la web sigue funcionando.*/
 
 const BASE = '/api';
-/*· Conversores API -> formato interno del frontend*/
-/*(aquí se traducen los nombres de columna a los que usan las páginas)*/
 
 /*Servicio: acepta tanto la respuesta completa como la actual de ServicioVO (5 columnas)*/
 function servicioDesdeApi(r) {
