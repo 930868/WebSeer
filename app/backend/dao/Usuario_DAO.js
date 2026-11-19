@@ -19,6 +19,12 @@ class UsuarioDAO {
     return UsuarioVO.fromRow(row);
   }
 
+  // Comprueba que existe un usuario y devuelve su id
+  static async authenticate(email, contrasena) {
+    const row = await db.oneOrNone(`SELECT DISTINCT id_usuario FROM sisinf_p3.usuario WHERE email = ${email} AND contrasena = ${contrasena}`);
+    return UsuarioVO.fromRow(row);
+  }
+
   // Recibe un UsuarioVO y lo introduce en la tabla usuario
   static async create(vo) {
     const row = await db.one('INSERT INTO sisinf_p3.usuario (email, contrasena, nombre, fecha_registro, activo, rol) VALUES ($1, $2, $3, COALESCE($4::date, CURRENT_DATE), $5, $6) RETURNING id_usuario, email, contrasena, nombre, fecha_registro, activo, rol', [vo.email, vo.contrasena, vo.nombre, vo.fecha_registro, vo.activo, vo.rol]);

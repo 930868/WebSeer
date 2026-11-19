@@ -7,7 +7,7 @@ const LOGO = '<img src="/img/logo.png" alt="" width="34" height="33">';
 /*Texto de pantalla que sale junto a la marca (distinto del texto del menú)*/
 /*Las pantallas con nombre dinámico lo completan luego con ponerPantalla()*/
 const PANTALLA = {
-  '/index': 'Estado de los servicios',
+  '/': 'Estado de los servicios',
   '/servicio': 'Ficha de servicio',
   '/reportar': 'Reportar incidencia',
   '/login': 'Acceso de usuarios',
@@ -16,7 +16,7 @@ const PANTALLA = {
   '/empresa': 'Área de empresa',
   '/empresa-servicio': 'Panel del servicio',
   '/empresa-perfil': 'Perfil del servicio',
-  '/admin/index': 'Acceso restringido',
+  '/admin/': 'Acceso restringido',
   '/admin/resumen': 'Administración',
   '/admin/solicitudes': 'Revisión de asociaciones',
   '/admin/servicios': 'Catálogo de servicios',
@@ -40,17 +40,17 @@ const MENU_ADMIN = [
 
 /*Páginas que "pertenecen" a otra entrada del menú (para marcar la pestaña activa)*/
 const PADRE = {
-  '/servicio': '/index',
-  '/reportar': '/index',
+  '/servicio': '/',
+  '/reportar': '/',
   '/empresa-servicio': '/empresa', /*panel de un servicio de la empresa*/
   '/empresa-perfil': '/empresa', /*perfil y avisos de un servicio*/
   '/admin/servicio': '/admin/servicios', /*ficha de un servicio en administración*/
 };
 
-/*Devuelve la ruta actual normalizada ("/" cuenta como "/index")*/
+/*Devuelve la ruta actual normalizada ("/" cuenta como "/")*/
 function rutaActual() {
   const p = location.pathname;
-  return p === '/' ? '/index' : p;
+  return p === '/' ? '/' : p;
 }
 
 class WsHeader extends HTMLElement {
@@ -66,7 +66,7 @@ class WsHeader extends HTMLElement {
     if (esAdmin) {
       menu = MENU_ADMIN;
     } else if (rol === 'publico') {
-      menu = [['/index', 'Inicio']];
+      menu = [['/', 'Inicio']];
       /*Con sesión de usuario común aparece el acceso al área de empresa*/
       if (ses && ses.rol === 'comun') menu.push(['/empresa', ses.tieneEmpresa ? 'Mi empresa' : 'Registrar empresa']);
       menu.push(['/about', 'About Us']); /*About Us y Contacto comparten página*/
@@ -91,9 +91,9 @@ class WsHeader extends HTMLElement {
 
     /*Marca y texto de pantalla*/
     let ruta = rutaActual();
-    if (ruta === '/admin/') ruta = '/admin/index';
+    if (ruta === '/admin/') ruta = '/admin/';
     const sub = `<span class="sub">- ${esc(PANTALLA[ruta] || '')}</span>`;
-    const marcaHref = esAdmin ? '/admin/resumen' : (rol === 'login' ? '/admin/' : '/index');
+    const marcaHref = esAdmin ? '/admin/resumen' : (rol === 'login' ? '/admin/' : '/');
 
     /*Pintado de la cabecera*/
     this.innerHTML = `
@@ -109,7 +109,7 @@ class WsHeader extends HTMLElement {
     if (btn) {
       btn.addEventListener('click', async () => {
         await api.logout();
-        location.href = esAdmin ? '/admin/' : '/index';
+        location.href = esAdmin ? '/admin/' : '/';
       });
     }
   }

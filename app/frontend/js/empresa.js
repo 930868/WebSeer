@@ -139,7 +139,7 @@ function vistaConfirmacion(nombreServicio) {
         <div class="paso-about" style="background:none;padding:.3rem 0;margin:0"><span class="num" aria-hidden="true">3</span><span>Si se aprueba, el servicio aparece en «Mis servicios» y podrás ver su panel.</span></div>
       </div>
       <div class="botones-form">
-        <a class="btn blanco" href="/index">Ir al inicio</a>
+        <a class="btn blanco" href="/">Ir al inicio</a>
         <button class="btn" type="button" id="volver-empresa">Volver a mi empresa</button>
       </div>
     </section>`;
