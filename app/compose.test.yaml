@@ -18,7 +18,9 @@ services:
       retries: 40
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.test
     image: webseer-test-backend:local
     environment:
       PORT: 3000
