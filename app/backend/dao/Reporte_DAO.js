@@ -9,8 +9,8 @@ class ReporteDAO {
   
   // Devuelve la tabla entera
   static async findAll() {
-    const rows = await db.any('SELECT id_reporte, id_usuario, id_servicio, id_tipo, fecha_hora FROM sisinf_p3.reporte ORDER BY id_reporte');
-    return rows.map(row => ReporteVO.fromRow(row));
+    const rows = await db.any(`SELECT id_reporte, id_usuario, id_servicio, id_tipo, fecha_hora FROM sisinf_p3.reporte ORDER BY fecha_hora DESC, id_reporte DESC`);
+     return rows.map(row => ReporteVO.fromRow(row));
   }
 
   // Devuelve la fila con identificador "id_reporte"
