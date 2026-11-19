@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Servicios - Administración WebSeer</title>
+  <link rel="stylesheet" href="/css/comun.css">
+  <!--Página protegida: solo administradores-->
+  <script src="/js/auth.js" data-requiere="admin"></script>
+  <script src="/js/util.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/componentes.js" defer></script>
+  <script src="/js/servicios.js" defer></script>
+</head>
+<body>
+  <ws-header rol="admin"></ws-header>
+
+  <main id="contenido">
+    <!--Título y botón para dar de alta un servicio a mano-->
+    <div class="cab-pagina">
+      <div>
+        <h1>Servicios registrados</h1>
+        <p class="ayuda" style="margin:0">Mantén la lista de páginas y aplicaciones monitorizadas.</p>
+      </div>
+      <button id="nuevo" class="btn" type="button">Añadir servicio</button>
+    </div>
+
+    <!--Mensajes de resultado (servicio añadido / eliminado / error)-->
+    <p id="msg" hidden role="alert"></p>
+
+    <!--Filtros (chips con contador) y buscador-->
+    <div class="herramientas">
+      <div class="grupo" role="group" aria-label="Filtrar servicios" style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button type="button" class="chip" data-filtro="todos" aria-pressed="true">Todos</button>
+        <button type="button" class="chip" data-filtro="incidencias" aria-pressed="false">Con incidencias</button>
+        <button type="button" class="chip" data-filtro="sinEmpresa" aria-pressed="false">Sin empresa asociada</button>
+      </div>
+      <div class="buscar">
+        <label for="buscar" class="visually-hidden">Buscar servicio</label>
+        <input id="buscar" type="search" placeholder="Buscar..." autocomplete="off">
+      </div>
+    </div>
+
+    <!--Tabla de servicios (la rellena servicios.js)-->
+    <div class="tabla-wrap">
+      <table>
+        <caption class="visually-hidden">Servicios registrados</caption>
+        <thead>
+          <tr><th scope="col">Servicio</th><th scope="col">Dominio</th><th scope="col">Reportes 24 h</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <ws-footer></ws-footer>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebSeer - Estado de servicios web</title>
+  <link rel="stylesheet" href="/css/comun.css">
+  <!--auth.js sin defer: define las funciones de sesión (página pública, sin data-requiere)-->
+  <script src="/js/auth.js"></script>
+  <script src="/js/util.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/componentes.js" defer></script>
+  <script src="/js/index.js" defer></script>
+</head>
+<body>
+  <!--Cabecera común (cambia sola según haya sesión o no)-->
+  <ws-header rol="publico"></ws-header>
+
+  <main id="contenido">
+    <!--portada con fondo rojizo y buscador-->
+    <section class="hero" aria-labelledby="titulo">
+      <h1 id="titulo">¿Funciona este servicio?</h1>
+      <p class="ayuda">Consulta el estado de cualquier página web o aplicación según los reportes de otros usuarios. No necesitas cuenta.</p>
+
+      <form id="form-buscar" class="buscador" role="search">
+        <label for="q" class="visually-hidden">Buscar por nombre o dominio</label>
+        <input id="q" type="search" placeholder="Buscar por nombre o dominio (ej. viajeo.es)" autocomplete="off">
+        <button class="btn" type="submit">Buscar</button>
+      </form>
+      <!--El texto de ayuda lo rellena index.js según haya sesión o no-->
+      <p id="ayuda-reporte" class="nota-hero"></p>
+    </section>
+
+    <!--orden del listado (chips) y, si hay sesión, botón de reportar-->
+    <div class="orden">
+      <span class="etiqueta" id="lbl-orden">Ordenar por:</span>
+      <div class="grupo" role="group" aria-labelledby="lbl-orden">
+        <button type="button" class="chip" data-orden="incidencias" aria-pressed="true">Más incidencias</button>
+        <button type="button" class="chip" data-orden="nombre" aria-pressed="false">Nombre (A-Z)</button>
+        <button type="button" class="chip" data-orden="recientes" aria-pressed="false">Añadidos recientemente</button>
+      </div>
+      <div class="derecha" id="zona-reportar"></div>
+    </div>
+
+    <!--resultados-->
+    <p id="contador" class="ayuda" aria-live="polite"></p>
+    <section id="lista" class="rejilla" aria-label="Servicios"></section>
+    <div class="centrado"><button id="mas" class="btn blanco" type="button" hidden>Cargar más servicios</button></div>
+  </main>
+
+  <!--Pie común-->
+  <ws-footer></ws-footer>
+</body>
+</html>

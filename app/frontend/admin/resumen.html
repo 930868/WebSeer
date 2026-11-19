@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resumen - Administración WebSeer</title>
+  <link rel="stylesheet" href="/css/comun.css">
+  <!--Página protegida: solo administradores (si no, redirige a /admin)-->
+  <script src="/js/auth.js" data-requiere="admin"></script>
+  <script src="/js/util.js" defer></script>
+  <script src="/js/graficos.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/componentes.js" defer></script>
+  <script src="/js/resumen.js" defer></script>
+</head>
+<body>
+  <ws-header rol="admin"></ws-header>
+
+  <main id="contenido">
+    <h1>Resumen de WebSeer</h1>
+    <p class="ayuda">Estadísticas globales de los últimos 30 días.</p>
+
+    <!--cuatro tarjetas con las cifras globales (las rellena resumen.js)-->
+    <section class="stats" id="cifras" aria-label="Cifras globales" aria-live="polite">Cargando…</section>
+
+    <!--gráfico de reportes por día + ranking de servicios con más incidencias hoy-->
+    <div class="graficos" id="graficos"></div>
+
+    <!--últimas solicitudes de asociación-->
+    <section class="tarjeta separado">
+      <div class="cab-pagina" style="margin-bottom:.6rem">
+        <h2 style="margin:0">Solicitudes de asociación recientes</h2>
+        <a class="btn sec peq" href="/admin/solicitudes.html">Ver todas</a>
+      </div>
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr><th scope="col">Empresa</th><th scope="col">Dominio</th><th scope="col">Fecha</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
+          <tbody id="recientes"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <ws-footer></ws-footer>
+</body>
+</html>

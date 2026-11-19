@@ -1,0 +1,15 @@
+/*login.css — Estilos solo de las pantallas de acceso*/
+/*(login de usuario, registro y login de administrador).*/
+/*Cabecera, pie, botones y formularios están en comun.css*/
+
+/*Centra la tarjeta del formulario en la pantalla*/
+main.centro { display: flex; justify-content: center; align-items: center; max-width: none; }
+
+/*Tarjeta del formulario con ancho máximo*/
+.centro .tarjeta { width: 100%; max-width: 420px; padding: 2rem; }
+
+/*Texto pequeño bajo el formulario*/
+.nota { text-align: center; color: #777; font-size: .75rem; margin: 1.2rem 0 0; }
+
+/*Enlace auxiliar ("¿No tienes cuenta? Regístrate")*/
+.enlace-aux { text-align: center; font-size: .9rem; margin: 1.2rem 0 0; }

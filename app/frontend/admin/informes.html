@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Informes - Administración WebSeer</title>
+  <link rel="stylesheet" href="/css/comun.css">
+  <!--Página protegida: solo administradores-->
+  <script src="/js/auth.js" data-requiere="admin"></script>
+  <script src="/js/util.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/componentes.js" defer></script>
+  <script src="/js/informes.js" defer></script>
+</head>
+<body>
+  <ws-header rol="admin"></ws-header>
+
+  <main id="contenido">
+    <h1>Informes de ciberseguridad</h1>
+    <p class="ayuda">Genera y envía por correo (HTML) el informe básico y no intrusivo a las empresas asociadas. Solo se puede enviar un informe al día a cada empresa.</p>
+
+    <!--Mensaje de resultado-->
+    <p id="msg" hidden role="alert"></p>
+
+    <!--Empresas con servicios aprobados y botón de envío-->
+    <div class="tabla-wrap">
+      <table>
+        <caption>Empresas asociadas</caption>
+        <thead><tr><th scope="col">Empresa</th><th scope="col">Dominios</th><th scope="col">Correo</th><th scope="col">Acción</th></tr></thead>
+        <tbody id="empresas"></tbody>
+      </table>
+    </div>
+
+    <!--Historial de informes ya enviados-->
+    <div class="tabla-wrap separado">
+      <table>
+        <caption>Informes enviados</caption>
+        <thead><tr><th scope="col">Fecha</th><th scope="col">Empresa</th><th scope="col">Enviado a</th></tr></thead>
+        <tbody id="historial"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <ws-footer></ws-footer>
+</body>
+</html>

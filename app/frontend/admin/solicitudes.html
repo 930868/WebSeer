@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solicitudes - Administración WebSeer</title>
+  <link rel="stylesheet" href="/css/comun.css">
+  <!--Página protegida: solo administradores-->
+  <script src="/js/auth.js" data-requiere="admin"></script>
+  <script src="/js/util.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/componentes.js" defer></script>
+  <script src="/js/solicitudes.js" defer></script>
+</head>
+<body>
+  <ws-header rol="admin"></ws-header>
+
+  <main id="contenido">
+    <h1>Solicitudes de asociación</h1>
+    <p class="ayuda">Revisa que los datos de la empresa y del servicio sean correctos y que la solicitud no sea ilícita antes de aprobarla.</p>
+
+    <!--Mensaje de resultado al aprobar / rechazar-->
+    <p id="msg" hidden role="alert"></p>
+
+    <!--Tabla de solicitudes (la rellena solicitudes.js). Rechazar abre un pop-up pidiendo el motivo-->
+    <div class="tabla-wrap">
+      <table>
+        <caption>Solicitudes recibidas</caption>
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th><th scope="col">Empresa</th><th scope="col">Servicio</th>
+            <th scope="col">Representante</th><th scope="col">Estado</th><th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <ws-footer></ws-footer>
+</body>
+</html>

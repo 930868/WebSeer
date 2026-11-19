@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi empresa - WebSeer</title>
+  <link rel="stylesheet" href="/css/comun.css">
+  <!--Página protegida: solo usuarios con sesión-->
+  <script src="/js/auth.js" data-requiere="comun"></script>
+  <script src="/js/util.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/componentes.js" defer></script>
+  <script src="/js/empresa.js" defer></script>
+</head>
+<body>
+  <ws-header rol="publico"></ws-header>
+
+  <main id="contenido">
+    <!--Mensajes de resultado (fuera de #vista para que no se borren al repintar)-->
+    <p id="msg" hidden role="alert"></p>
+
+    <!--empresa.js pinta aquí una de tres vistas:-->
+<!--1) alta de la empresa (si el usuario aún no tiene)-->
+<!--2) Mi empresa: asociar servicios + datos de la empresa + lista de servicios-->
+<!--3) confirmación "Solicitud enviada"-->
+    <div id="vista" aria-live="polite">Cargando…</div>
+  </main>
+
+  <ws-footer></ws-footer>
+</body>
+</html>

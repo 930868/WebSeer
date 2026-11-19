@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Us y Contacto - WebSeer</title>
+  <link rel="stylesheet" href="/css/comun.css">
+  <script src="/js/auth.js"></script>
+  <script src="/js/util.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/componentes.js" defer></script>
+  <script src="/js/about.js" defer></script>
+</head>
+<body>
+  <ws-header rol="publico"></ws-header>
+
+  <main id="contenido">
+    <!--VISTA 1: información de WebSeer + formulario de contacto-->
+    <div id="vista-form">
+      <h1>About Us y Contacto</h1>
+      <p class="ayuda" style="margin-bottom:0">Conoce WebSeer y escríbenos si tienes dudas o sugerencias.</p>
+
+      <div class="about">
+        <!--Columna izquierda: qué es WebSeer y datos de contacto-->
+        <section class="tarjeta">
+          <h2>¿Qué es WebSeer?</h2>
+          <p>WebSeer es una plataforma colaborativa que muestra si una página web o aplicación funciona, a partir de los reportes de sus propios usuarios.</p>
+
+          <div class="paso-about"><span class="num" aria-hidden="true">1</span>
+            <div><strong>Busca el servicio</strong><small>Localiza la web o app por su nombre o dominio.</small></div></div>
+          <div class="paso-about"><span class="num" aria-hidden="true">2</span>
+            <div><strong>Reporta una incidencia</strong><small>Con tu cuenta, indica si no funciona o va lenta.</small></div></div>
+          <div class="paso-about"><span class="num" aria-hidden="true">3</span>
+            <div><strong>Consulta las métricas</strong><small>Gráficas y valoración actualizadas con los reportes.</small></div></div>
+
+          <h2 style="margin-top:1.2rem;font-size:1rem">Datos de contacto</h2>
+          <p class="ayuda" style="margin:0"><a href="mailto:contacto@webseer.com">contacto@webseer.com</a> · Zaragoza, España</p>
+        </section>
+
+        <!--Columna derecha: formulario de contacto (no envía nada, solo muestra la confirmación)-->
+        <section class="tarjeta">
+          <h2>Formulario de contacto</h2>
+          <p id="error" class="error" role="alert" hidden></p>
+          <form id="form-contacto" novalidate>
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" type="text" placeholder="Tu nombre" autocomplete="name" required>
+
+            <label for="email">Correo electrónico</label>
+            <input id="email" name="email" type="email" placeholder="nombre@correo.com" autocomplete="email" required>
+
+            <label for="asunto">Asunto</label>
+            <select id="asunto" name="asunto">
+              <option>Consulta general</option>
+              <option>Sugerencia</option>
+              <option>Problema técnico</option>
+              <option>Otro</option>
+            </select>
+
+            <label for="mensaje">Mensaje</label>
+            <textarea id="mensaje" name="mensaje" rows="5" maxlength="1000" placeholder="Escribe tu mensaje..." required></textarea>
+
+            <label class="check-linea" style="margin-top:.8rem">
+              <input type="checkbox" name="acepto">
+              Acepto que WebSeer use mis datos para responder a este mensaje.
+            </label>
+
+            <button class="btn block" type="submit" style="margin-top:1rem">Enviar mensaje</button>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <!--VISTA 2: pantalla de "Mensaje enviado" (oculta hasta que se envía el formulario)-->
+    <section id="vista-ok" class="confirmacion" hidden>
+      <div class="icono-ok" aria-hidden="true">✔</div>
+      <h1 id="titulo-ok" tabindex="-1">Mensaje enviado</h1>
+      <p class="ayuda">Hemos recibido tu mensaje. Te responderemos al correo indicado en un máximo de 48 horas.</p>
+      <div class="botones-form">
+        <button id="otro" class="btn blanco" type="button">Enviar otro mensaje</button>
+        <a class="btn" href="/index.html">Ir al inicio</a>
+      </div>
+    </section>
+  </main>
+
+  <ws-footer></ws-footer>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Servicio - WebSeer</title>
+  <link rel="stylesheet" href="/css/comun.css">
+  <script src="/js/auth.js"></script>
+  <script src="/js/util.js" defer></script>
+  <script src="/js/graficos.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/componentes.js" defer></script>
+  <script src="/js/servicio.js" defer></script>
+</head>
+<body>
+  <ws-header rol="publico"></ws-header>
+
+  <main id="contenido">
+    <!--Toda la ficha (migas, título, cifras, gráficos y estado) la pinta servicio.js-->
+<!--a partir del parámetro ?id= de la URL-->
+    <div id="ficha" aria-live="polite">Cargando…</div>
+  </main>
+
+  <ws-footer></ws-footer>
+</body>
+</html>

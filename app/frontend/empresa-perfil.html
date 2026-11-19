@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perfil y avisos - WebSeer</title>
+  <link rel="stylesheet" href="/css/comun.css">
+  <!--Página protegida: solo usuarios con sesión-->
+  <script src="/js/auth.js" data-requiere="comun"></script>
+  <script src="/js/util.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/componentes.js" defer></script>
+  <script src="/js/empresa-perfil.js" defer></script>
+</head>
+<body>
+  <ws-header rol="publico"></ws-header>
+
+  <main id="contenido">
+    <!--empresa-perfil.js pinta aquí una de dos vistas:-->
+<!--1) Perfil y avisos del servicio (datos, preferencias y baja)-->
+<!--2) pantalla "Baja confirmada"-->
+    <div id="vista" aria-live="polite">Cargando…</div>
+  </main>
+
+  <ws-footer></ws-footer>
+</body>
+</html>
