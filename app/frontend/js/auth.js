@@ -28,6 +28,6 @@ function borrarSesion() {
   const ses = sesionActual();
   if (!ses || ses.rol !== requerido) {
     /*Sin sesión o con rol incorrecto -> a la pantalla de acceso que corresponda*/
-    location.replace(requerido === 'admin' ? '/admin/' : '/login.html');
+    location.replace(requerido === 'admin' ? '/admin/' : '/login');
   }
 })();

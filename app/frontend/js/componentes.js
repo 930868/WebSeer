@@ -7,21 +7,21 @@ const LOGO = '<img src="/img/logo.png" alt="" width="34" height="33">';
 /*Texto de pantalla que sale junto a la marca (distinto del texto del menú)*/
 /*Las pantallas con nombre dinámico lo completan luego con ponerPantalla()*/
 const PANTALLA = {
-  '/index.html': 'Estado de los servicios',
-  '/servicio.html': 'Ficha de servicio',
-  '/reportar.html': 'Reportar incidencia',
-  '/login.html': 'Acceso de usuarios',
-  '/registro.html': 'Crear cuenta',
-  '/about.html': 'Contacta con nosotros',
-  '/empresa.html': 'Área de empresa',
-  '/empresa-servicio.html': 'Panel del servicio',
-  '/empresa-perfil.html': 'Perfil del servicio',
-  '/admin/index.html': 'Acceso restringido',
-  '/admin/resumen.html': 'Administración',
-  '/admin/solicitudes.html': 'Revisión de asociaciones',
-  '/admin/servicios.html': 'Catálogo de servicios',
-  '/admin/servicio.html': 'Ficha de servicio',
-  '/admin/informes.html': 'Envío de informes',
+  '/index': 'Estado de los servicios',
+  '/servicio': 'Ficha de servicio',
+  '/reportar': 'Reportar incidencia',
+  '/login': 'Acceso de usuarios',
+  '/registro': 'Crear cuenta',
+  '/about': 'Contacta con nosotros',
+  '/empresa': 'Área de empresa',
+  '/empresa-servicio': 'Panel del servicio',
+  '/empresa-perfil': 'Perfil del servicio',
+  '/admin/index': 'Acceso restringido',
+  '/admin/resumen': 'Administración',
+  '/admin/solicitudes': 'Revisión de asociaciones',
+  '/admin/servicios': 'Catálogo de servicios',
+  '/admin/servicio': 'Ficha de servicio',
+  '/admin/informes': 'Envío de informes',
 };
 
 /*Cambia el texto de pantalla de la cabecera (p. ej. "Empresa: Nubemail")*/
@@ -32,25 +32,25 @@ function ponerPantalla(texto) {
 
 /*Menú del panel de administración (rutas absolutas: se sirve desde la raíz de Express)*/
 const MENU_ADMIN = [
-  ['/admin/resumen.html', 'Resumen'],
-  ['/admin/solicitudes.html', 'Solicitudes'],
-  ['/admin/servicios.html', 'Servicios'],
-  ['/admin/informes.html', 'Informes'],
+  ['/admin/resumen', 'Resumen'],
+  ['/admin/solicitudes', 'Solicitudes'],
+  ['/admin/servicios', 'Servicios'],
+  ['/admin/informes', 'Informes'],
 ];
 
 /*Páginas que "pertenecen" a otra entrada del menú (para marcar la pestaña activa)*/
 const PADRE = {
-  '/servicio.html': '/index.html',
-  '/reportar.html': '/index.html',
-  '/empresa-servicio.html': '/empresa.html', /*panel de un servicio de la empresa*/
-  '/empresa-perfil.html': '/empresa.html', /*perfil y avisos de un servicio*/
-  '/admin/servicio.html': '/admin/servicios.html', /*ficha de un servicio en administración*/
+  '/servicio': '/index',
+  '/reportar': '/index',
+  '/empresa-servicio': '/empresa', /*panel de un servicio de la empresa*/
+  '/empresa-perfil': '/empresa', /*perfil y avisos de un servicio*/
+  '/admin/servicio': '/admin/servicios', /*ficha de un servicio en administración*/
 };
 
-/*Devuelve la ruta actual normalizada ("/" cuenta como "/index.html")*/
+/*Devuelve la ruta actual normalizada ("/" cuenta como "/index")*/
 function rutaActual() {
   const p = location.pathname;
-  return p === '/' ? '/index.html' : p;
+  return p === '/' ? '/index' : p;
 }
 
 class WsHeader extends HTMLElement {
@@ -66,12 +66,12 @@ class WsHeader extends HTMLElement {
     if (esAdmin) {
       menu = MENU_ADMIN;
     } else if (rol === 'publico') {
-      menu = [['/index.html', 'Inicio']];
+      menu = [['/index', 'Inicio']];
       /*Con sesión de usuario común aparece el acceso al área de empresa*/
-      if (ses && ses.rol === 'comun') menu.push(['/empresa.html', ses.tieneEmpresa ? 'Mi empresa' : 'Registrar empresa']);
-      menu.push(['/about.html', 'About Us']); /*About Us y Contacto comparten página*/
+      if (ses && ses.rol === 'comun') menu.push(['/empresa', ses.tieneEmpresa ? 'Mi empresa' : 'Registrar empresa']);
+      menu.push(['/about', 'About Us']); /*About Us y Contacto comparten página*/
       /*Un administrador que navega por la web pública tiene un atajo de vuelta a su panel*/
-      if (ses && ses.rol === 'admin') menu.push(['/admin/resumen.html', 'Panel de administración']);
+      if (ses && ses.rol === 'admin') menu.push(['/admin/resumen', 'Panel de administración']);
     }
     const enlaces = menu
       .map(([href, txt]) => `<a href="${href}"${href === activa ? ' aria-current="page"' : ''}>${txt}</a>`)
@@ -85,15 +85,15 @@ class WsHeader extends HTMLElement {
       zona = ses
         ? `<span class="usuario">Hola, <strong>${esc(ses.nombre)}</strong></span>
            <button type="button" class="btn-cab" id="salir">Cerrar sesión</button>`
-        : `<a class="btn-cab" href="/login.html">Iniciar sesión</a>
-           <a class="btn-cab" href="/registro.html">Registrarse</a>`;
+        : `<a class="btn-cab" href="/login">Iniciar sesión</a>
+           <a class="btn-cab" href="/registro">Registrarse</a>`;
     }
 
     /*Marca y texto de pantalla*/
     let ruta = rutaActual();
-    if (ruta === '/admin/') ruta = '/admin/index.html';
+    if (ruta === '/admin/') ruta = '/admin/index';
     const sub = `<span class="sub">- ${esc(PANTALLA[ruta] || '')}</span>`;
-    const marcaHref = esAdmin ? '/admin/resumen.html' : (rol === 'login' ? '/admin/' : '/index.html');
+    const marcaHref = esAdmin ? '/admin/resumen' : (rol === 'login' ? '/admin/' : '/index');
 
     /*Pintado de la cabecera*/
     this.innerHTML = `
@@ -109,7 +109,7 @@ class WsHeader extends HTMLElement {
     if (btn) {
       btn.addEventListener('click', async () => {
         await api.logout();
-        location.href = esAdmin ? '/admin/' : '/index.html';
+        location.href = esAdmin ? '/admin/' : '/index';
       });
     }
   }
@@ -121,7 +121,7 @@ class WsFooter extends HTMLElement {
     this.innerHTML = `
       <footer class="pie">
         <span>WebSeer · El estado de la web según sus usuarios</span>
-        <span><a href="mailto:contacto@webseer.com">contacto@webseer.com</a> · <a href="/about.html">About Us</a> · © 2026</span>
+        <span><a href="mailto:contacto@webseer.com">contacto@webseer.com</a> · <a href="/about">About Us</a> · © 2026</span>
       </footer>`;
   }
 }

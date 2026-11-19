@@ -42,7 +42,7 @@ function pintar() {
       <td>${badge(s.estado)}</td>
       <td>
         <div class="celda-acciones">
-          <a class="btn blanco peq" href="/admin/servicio.html?id=${encodeURIComponent(s.id)}" aria-label="Ver ficha de ${esc(s.nombre)}">Ver ficha</a>
+          <a class="btn blanco peq" href="/admin/servicio?id=${encodeURIComponent(s.id)}" aria-label="Ver ficha de ${esc(s.nombre)}">Ver ficha</a>
           <button type="button" class="btn sec peq peligro-sec" data-eliminar="${esc(s.id)}" aria-label="Eliminar ${esc(s.nombre)}">Eliminar</button>
         </div>
       </td>

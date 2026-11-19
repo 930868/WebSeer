@@ -4,7 +4,7 @@ const form = document.getElementById('form-registro');
 const error = document.getElementById('error');
 
 /*con sesión iniciada no tiene sentido registrarse*/
-if (sesionActual()) location.replace('/index.html');
+if (sesionActual()) location.replace('/index');
 
 /*envío del formulario*/
 form.addEventListener('submit', async (e) => {
@@ -42,7 +42,7 @@ form.addEventListener('submit', async (e) => {
     /*El usuario repetido lo detecta el backend (restricción UNIQUE) y devuelve un error 409*/
     await api.registro({ usuario, email, clave });
     await api.login(usuario, clave); /*entra directamente con la cuenta nueva*/
-    location.href = '/index.html';
+    location.href = '/index';
   } catch (err) {
     mostrar(error, 'error', err.message);
   }

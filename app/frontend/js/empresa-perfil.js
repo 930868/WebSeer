@@ -87,8 +87,8 @@ function pantallaBaja(nombre) {
       <h1 tabindex="-1" id="titulo-ok">Baja confirmada</h1>
       <p class="ayuda">${esc(nombre)} ya no está asociado a tu empresa y dejarás de recibir sus avisos. Si quieres volver a asociarlo, envía una nueva solicitud desde «Mi empresa».</p>
       <div class="botones-form">
-        <a class="btn blanco" href="/index.html">Ir al inicio</a>
-        <a class="btn" href="/empresa.html">Volver a mi empresa</a>
+        <a class="btn blanco" href="/index">Ir al inicio</a>
+        <a class="btn" href="/empresa">Volver a mi empresa</a>
       </div>
     </section>`;
   document.getElementById('titulo-ok').focus();
@@ -103,7 +103,7 @@ async function cargar() {
     ponerPantalla(`Perfil de ${detalle.servicio.nombre}`);
     pintar();
   } catch (e) {
-    $vista.innerHTML = `<p class="error" role="alert">${esc(e.message)}</p><p><a href="/empresa.html">← Volver a mi empresa</a></p>`;
+    $vista.innerHTML = `<p class="error" role="alert">${esc(e.message)}</p><p><a href="/empresa">← Volver a mi empresa</a></p>`;
   }
 }
 

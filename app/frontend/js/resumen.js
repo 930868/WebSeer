@@ -39,7 +39,7 @@ function bloqueGraficos(r) {
 
   /*Ranking: los 4 servicios con más reportes en las últimas 24 h*/
   const ranking = r.top.slice(0, 4).map((s, i) => `
-    <li><a href="/admin/servicio.html?id=${encodeURIComponent(s.id)}">${i + 1}. ${esc(s.nombre)}</a><span>${esc(s.reportes24h)} reportes</span></li>`).join('');
+    <li><a href="/admin/servicio?id=${encodeURIComponent(s.id)}">${i + 1}. ${esc(s.nombre)}</a><span>${esc(s.reportes24h)} reportes</span></li>`).join('');
 
   return `
     <section class="tarjeta">
@@ -61,7 +61,7 @@ function filaReciente(s) {
       <td>${esc(s.dominio)}</td>
       <td>${esc(fechaCorta(s.fecha))}</td>
       <td><span class="badge ${clase}">${texto}</span></td>
-      <td><a class="btn blanco peq" href="/admin/solicitudes.html" aria-label="Revisar solicitud de ${esc(s.empresa)}">Revisar</a></td>
+      <td><a class="btn blanco peq" href="/admin/solicitudes" aria-label="Revisar solicitud de ${esc(s.empresa)}">Revisar</a></td>
     </tr>`;
 }
 

@@ -100,9 +100,9 @@ function subnavEmpresa(id, activa) {
   const enlace = (href, txt, clave) => `<a href="${href}"${clave === activa ? ' aria-current="page"' : ''}>${txt}</a>`;
   return `
     <nav class="subnav" aria-label="Secciones del servicio">
-      <a class="volver" href="/empresa.html">← Mi empresa</a>
-      ${enlace(`/empresa-servicio.html?id=${encodeURIComponent(id)}`, 'Mi panel', 'panel')}
-      ${enlace(`/empresa-perfil.html?id=${encodeURIComponent(id)}`, 'Perfil y avisos', 'perfil')}
+      <a class="volver" href="/empresa">← Mi empresa</a>
+      ${enlace(`/empresa-servicio?id=${encodeURIComponent(id)}`, 'Mi panel', 'panel')}
+      ${enlace(`/empresa-perfil?id=${encodeURIComponent(id)}`, 'Perfil y avisos', 'perfil')}
     </nav>`;
 }
 

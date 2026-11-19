@@ -54,7 +54,7 @@ function filaServicio(s) {
   /*Los servicios aprobados dan acceso a su panel; en los rechazados / de baja se explica el motivo*/
   let accion = '—';
   if (s.estado === 'aprobada' && s.idServicio) {
-    accion = `<a class="btn peq sec" href="/empresa-servicio.html?id=${encodeURIComponent(s.idServicio)}" aria-label="Ver panel de ${esc(s.servicio)}">Ver panel</a>`;
+    accion = `<a class="btn peq sec" href="/empresa-servicio?id=${encodeURIComponent(s.idServicio)}" aria-label="Ver panel de ${esc(s.servicio)}">Ver panel</a>`;
   }
   const motivo = s.estado === 'rechazada' && s.motivoRechazo ? `Motivo del rechazo: ${s.motivoRechazo}`
     : s.estado === 'baja' && s.motivoBaja ? `Motivo de la baja: ${s.motivoBaja}` : '';
@@ -139,7 +139,7 @@ function vistaConfirmacion(nombreServicio) {
         <div class="paso-about" style="background:none;padding:.3rem 0;margin:0"><span class="num" aria-hidden="true">3</span><span>Si se aprueba, el servicio aparece en «Mis servicios» y podrás ver su panel.</span></div>
       </div>
       <div class="botones-form">
-        <a class="btn blanco" href="/index.html">Ir al inicio</a>
+        <a class="btn blanco" href="/index">Ir al inicio</a>
         <button class="btn" type="button" id="volver-empresa">Volver a mi empresa</button>
       </div>
     </section>`;

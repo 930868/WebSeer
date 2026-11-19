@@ -1,5 +1,5 @@
 /*empresa-servicio.js — "Mi panel": resumen de un servicio de la empresa*/
-/*(se llega desde la tabla "Mis servicios" de /empresa.html)*/
+/*(se llega desde la tabla "Mis servicios" de /empresa)*/
 
 const $panel = document.getElementById('panel');
 const idServicio = param('id');
@@ -98,7 +98,7 @@ async function cargar() {
 
       ${cajaAviso}`;
   } catch (e) {
-    $panel.innerHTML = `<p class="error" role="alert">${esc(e.message)}</p><p><a href="/empresa.html">← Volver a mi empresa</a></p>`;
+    $panel.innerHTML = `<p class="error" role="alert">${esc(e.message)}</p><p><a href="/empresa">← Volver a mi empresa</a></p>`;
   }
 }
 cargar();

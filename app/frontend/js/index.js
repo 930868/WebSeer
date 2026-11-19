@@ -21,7 +21,7 @@ function pintarZonaSesion() {
     ? '¿No encuentras el servicio? Usa «Reportar incidencia» e indica su dominio.'
     : '¿No encuentras el servicio? Inicia sesión para poder reportar una incidencia e indicar su dominio.';
   document.getElementById('zona-reportar').innerHTML = ses && ses.rol === 'comun'
-    ? '<a class="btn" href="/reportar.html">Reportar incidencia</a>'
+    ? '<a class="btn" href="/reportar">Reportar incidencia</a>'
     : '';
 }
 
@@ -36,7 +36,7 @@ function tarjeta(s) {
       <p class="ayuda">${esc(s.dominio)}</p>
       <p>${esc(s.reportes24h)} reportes en las últimas 24 h</p>
       <p>${estrellas(s.estrellas)}</p>
-      <a class="btn sec" href="/servicio.html?id=${encodeURIComponent(s.id)}" aria-label="Ver detalles de ${esc(s.nombre)}">Ver detalles</a>
+      <a class="btn sec" href="/servicio?id=${encodeURIComponent(s.id)}" aria-label="Ver detalles de ${esc(s.nombre)}">Ver detalles</a>
     </article>`;
 }
 

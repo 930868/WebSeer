@@ -85,14 +85,14 @@ async function cargar() {
     const puntos = tramosHorarios(s.serie);
 
     $ficha.innerHTML = `
-      <p><a href="/admin/servicios.html">← Servicios registrados</a></p>
+      <p><a href="/admin/servicios">← Servicios registrados</a></p>
 
       <div class="ficha-cab">
         <div class="titulo">
           <h1>${esc(s.nombre)}</h1><span class="dominio">${esc(s.dominio)}</span>${badge(s.estado)}
         </div>
         <div class="botones">
-          <a class="btn blanco peq" href="/servicio.html?id=${encodeURIComponent(s.id)}">Ver ficha pública</a>
+          <a class="btn blanco peq" href="/servicio?id=${encodeURIComponent(s.id)}">Ver ficha pública</a>
           <button type="button" class="btn sec peq peligro-sec" id="eliminar">Eliminar servicio</button>
         </div>
       </div>
@@ -136,13 +136,13 @@ async function cargar() {
       if (!r) return;
       try {
         await api.eliminarServicio(s.id);
-        location.href = `/admin/servicios.html?eliminado=${encodeURIComponent(s.nombre)}`;
+        location.href = `/admin/servicios?eliminado=${encodeURIComponent(s.nombre)}`;
       } catch (err) {
         mostrar($msg, 'error', err.message);
       }
     });
   } catch (e) {
-    $ficha.innerHTML = `<p class="error" role="alert">${esc(e.message)}</p><p><a href="/admin/servicios.html">← Servicios registrados</a></p>`;
+    $ficha.innerHTML = `<p class="error" role="alert">${esc(e.message)}</p><p><a href="/admin/servicios">← Servicios registrados</a></p>`;
   }
 }
 cargar();

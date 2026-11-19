@@ -27,7 +27,7 @@ form.addEventListener('submit', async (e) => {
       await api.logout();
       throw new Error('Usuario o contraseña incorrectos.');
     }
-    location.href = '/admin/resumen.html';
+    location.href = '/admin/resumen';
   } catch (err) {
     mostrar(error, 'error', err.message);
     form.clave.value = '';

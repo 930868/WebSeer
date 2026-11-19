@@ -1,7 +1,7 @@
 /*reportar.js — Reportar una incidencia en 3 pasos (solo usuarios con sesión)*/
-/*Desde el menú principal (/reportar.html):*/
+/*Desde el menú principal (/reportar):*/
 /*paso 1 = escribir el dominio  ->  paso 2 = tipo  ->  paso 3 = confirmación*/
-/*Desde la ficha de un servicio (/reportar.html?id=3):*/
+/*Desde la ficha de un servicio (/reportar?id=3):*/
 /*el servicio ya se conoce, así que se empieza directamente en el paso 2*/
 
 const $vista = document.getElementById('vista');
@@ -25,7 +25,7 @@ const etiquetaServicio = () => servicio.nombre && servicio.nombre !== servicio.d
   ? `${servicio.nombre} (${servicio.dominio})` : servicio.dominio;
 
 /*Dónde lleva "Cancelar": a la ficha del servicio si veníamos de ella, o al inicio*/
-const rutaCancelar = () => (idServicio ? `/servicio.html?id=${encodeURIComponent(idServicio)}` : '/index.html');
+const rutaCancelar = () => (idServicio ? `/servicio?id=${encodeURIComponent(idServicio)}` : '/index');
 
 /*Pone el foco en el título del paso nuevo (para lectores de pantalla y teclado)*/
 function enfocarTitulo() {
@@ -45,7 +45,7 @@ function pasoDominio() {
         <label for="dominio">Dominio del servicio</label>
         <input id="dominio" name="dominio" type="text" placeholder="ejemplo.com" autocomplete="off" required>
         <div class="botones-form">
-          <a class="btn blanco" href="/index.html">Cancelar</a>
+          <a class="btn blanco" href="/index">Cancelar</a>
           <button class="btn" type="submit">Continuar</button>
         </div>
       </form>
@@ -95,8 +95,8 @@ function pasoConfirmacion(resultado, tipo) {
         <div><span>Fecha y hora</span><strong>${esc(fechaHora(resultado.fecha))}</strong></div>
       </div>
       <div class="botones-form">
-        <a class="btn blanco" href="/index.html">Ir al inicio</a>
-        <a class="btn" href="/servicio.html?id=${encodeURIComponent(resultado.servicioId)}">Volver a ${esc(servicio.nombre || servicio.dominio)}</a>
+        <a class="btn blanco" href="/index">Ir al inicio</a>
+        <a class="btn" href="/servicio?id=${encodeURIComponent(resultado.servicioId)}">Volver a ${esc(servicio.nombre || servicio.dominio)}</a>
       </div>
     </section>`;
   enfocarTitulo();
@@ -164,7 +164,7 @@ async function iniciar() {
       pasoDominio();
     }
   } catch (e) {
-    $vista.innerHTML = `<p class="error" role="alert">${esc(e.message)}</p><p><a href="/index.html">← Volver al inicio</a></p>`;
+    $vista.innerHTML = `<p class="error" role="alert">${esc(e.message)}</p><p><a href="/index">← Volver al inicio</a></p>`;
   }
 }
 iniciar();

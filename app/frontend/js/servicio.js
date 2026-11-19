@@ -31,9 +31,9 @@ function frase(valor) {
 function botones(s) {
   const ses = sesionActual();
   let reportar = '';
-  if (ses && ses.rol === 'comun') reportar = `<a class="btn peq" href="/reportar.html?id=${encodeURIComponent(s.id)}">Reportar incidencia</a>`;
-  else if (!ses) reportar = '<a class="btn peq" href="/login.html">Inicia sesión para reportar</a>';
-  return `<a class="btn blanco peq" href="/index.html">Volver al listado</a>${reportar}`;
+  if (ses && ses.rol === 'comun') reportar = `<a class="btn peq" href="/reportar?id=${encodeURIComponent(s.id)}">Reportar incidencia</a>`;
+  else if (!ses) reportar = '<a class="btn peq" href="/login">Inicia sesión para reportar</a>';
+  return `<a class="btn blanco peq" href="/index">Volver al listado</a>${reportar}`;
 }
 
 /*carga el servicio y pinta toda la ficha*/
@@ -55,7 +55,7 @@ async function cargar() {
 
     $ficha.innerHTML = `
       <nav class="migas" aria-label="Migas de pan">
-        <a href="/index.html">Inicio</a> / <a href="/index.html">Servicios</a> / <span aria-current="page">${esc(s.nombre)}</span>
+        <a href="/index">Inicio</a> / <a href="/index">Servicios</a> / <span aria-current="page">${esc(s.nombre)}</span>
       </nav>
 
       <div class="ficha-cab">
@@ -91,7 +91,7 @@ async function cargar() {
       </section>`;
   } catch (e) {
     $ficha.innerHTML = `<p class="error" role="alert">${esc(e.message)}</p>
-      <p><a href="/index.html">← Volver al listado</a></p>`;
+      <p><a href="/index">← Volver al listado</a></p>`;
   }
 }
 cargar();
