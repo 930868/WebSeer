@@ -1,7 +1,11 @@
-const { Router } = require('express');
+const express = require('express');
 const path = require('path');
 
-const router = Router();
+const router = express.Router();
+
+// Servir HTML,CSS y JS
+router.use(express.static(path.join(__dirname, 'views')))
+
 const view = (name) => (req, res) =>
   res.sendFile(path.join(__dirname, 'views', name));
 
