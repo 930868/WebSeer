@@ -96,7 +96,7 @@ CREATE TABLE sisinf_p3.reporte (
     id_usuario INTEGER NOT NULL REFERENCES sisinf_p3.usuario(id_usuario),
     id_servicio INTEGER NOT NULL REFERENCES sisinf_p3.servicio(id_servicio),
     id_tipo INTEGER NOT NULL REFERENCES sisinf_p3.tipo_reporte(id_tipo),
-    fecha_hora DATE NOT NULL DEFAULT CURRENT_DATE
+    fecha_hora TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE sisinf_p3.metrica (

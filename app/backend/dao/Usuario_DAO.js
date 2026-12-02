@@ -19,6 +19,12 @@ class UsuarioDAO {
     return UsuarioVO.fromRow(row);
   }
 
+  // Comprueba que existe un usuario activo con esas credenciales y ese rol
+  static async authenticate(email, contrasena, rol = null) {
+    const row = await db.oneOrNone('SELECT id_usuario, email, contrasena, nombre, fecha_registro, activo, rol FROM sisinf_p3.usuario WHERE email = $1 AND contrasena = $2 AND ($3::text IS NULL OR rol = $3) AND activo IS NOT FALSE', [email, contrasena, rol]);
+    return UsuarioVO.fromRow(row);
+  }
+
   // Recibe un UsuarioVO y lo introduce en la tabla usuario
   static async create(vo) {
     const row = await db.one('INSERT INTO sisinf_p3.usuario (email, contrasena, nombre, fecha_registro, activo, rol) VALUES ($1, $2, $3, COALESCE($4::date, CURRENT_DATE), $5, $6) RETURNING id_usuario, email, contrasena, nombre, fecha_registro, activo, rol', [vo.email, vo.contrasena, vo.nombre, vo.fecha_registro, vo.activo, vo.rol]);

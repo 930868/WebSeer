@@ -25,7 +25,7 @@ const etiquetaServicio = () => servicio.nombre && servicio.nombre !== servicio.d
   ? `${servicio.nombre} (${servicio.dominio})` : servicio.dominio;
 
 /*Dónde lleva "Cancelar": a la ficha del servicio si veníamos de ella, o al inicio*/
-const rutaCancelar = () => (idServicio ? `/servicio?id=${encodeURIComponent(idServicio)}` : '/index');
+const rutaCancelar = () => (idServicio ? `/servicio?id=${encodeURIComponent(idServicio)}` : '/');
 
 /*Pone el foco en el título del paso nuevo (para lectores de pantalla y teclado)*/
 function enfocarTitulo() {
@@ -45,7 +45,7 @@ function pasoDominio() {
         <label for="dominio">Dominio del servicio</label>
         <input id="dominio" name="dominio" type="text" placeholder="ejemplo.com" autocomplete="off" required>
         <div class="botones-form">
-          <a class="btn blanco" href="/index">Cancelar</a>
+          <a class="btn blanco" href="/">Cancelar</a>
           <button class="btn" type="submit">Continuar</button>
         </div>
       </form>
@@ -95,7 +95,7 @@ function pasoConfirmacion(resultado, tipo) {
         <div><span>Fecha y hora</span><strong>${esc(fechaHora(resultado.fecha))}</strong></div>
       </div>
       <div class="botones-form">
-        <a class="btn blanco" href="/index">Ir al inicio</a>
+        <a class="btn blanco" href="/">Ir al inicio</a>
         <a class="btn" href="/servicio?id=${encodeURIComponent(resultado.servicioId)}">Volver a ${esc(servicio.nombre || servicio.dominio)}</a>
       </div>
     </section>`;
@@ -164,7 +164,7 @@ async function iniciar() {
       pasoDominio();
     }
   } catch (e) {
-    $vista.innerHTML = `<p class="error" role="alert">${esc(e.message)}</p><p><a href="/index">← Volver al inicio</a></p>`;
+    $vista.innerHTML = `<p class="error" role="alert">${esc(e.message)}</p><p><a href="/">← Volver al inicio</a></p>`;
   }
 }
 iniciar();

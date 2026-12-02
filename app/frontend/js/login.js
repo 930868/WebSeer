@@ -5,7 +5,7 @@ const error = document.getElementById('error');
 
 /*si ya hay sesión de usuario, no hace falta volver a entrar*/
 const yaDentro = sesionActual();
-if (yaDentro && yaDentro.rol === 'comun') location.replace('/index');
+if (yaDentro && yaDentro.rol === 'comun') location.replace('/');
 
 /*envío del formulario*/
 form.addEventListener('submit', async (e) => {
@@ -27,7 +27,7 @@ form.addEventListener('submit', async (e) => {
       await api.logout();
       throw new Error('Usuario o contraseña incorrectos.');
     }
-    location.href = '/index'; /*login correcto -> portada*/
+    location.href = '/'; /*login correcto -> portada*/
   } catch (err) {
     mostrar(error, 'error', err.message);
     form.clave.value = '';
