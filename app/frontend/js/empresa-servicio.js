@@ -38,13 +38,17 @@ async function cargar() {
     const puntos = tramosHorarios(s.serie);
 
     /*Caja del último aviso (o explicación de por qué no hay)*/
+    const desactivadas = d.perfil && !d.perfil.avisosCriticos;
     let cajaAviso;
     if (d.ultimoAviso) {
-      cajaAviso = `<div class="caja-aviso"><strong>Último aviso:</strong> hoy a las ${esc(horaCorta(d.ultimoAviso.fecha))} enviamos un correo a ${esc(d.ultimoAviso.email)} por acumulación de reportes críticos.</div>`;
-    } else if (d.perfil && !d.perfil.avisosCriticos) {
-      cajaAviso = '<div class="caja-aviso neutra">Las notificaciones por correo de este servicio están desactivadas. Puedes activarlas en «Mi empresa» → «Gestionar servicios».</div>';
+      cajaAviso = `<div class="caja-aviso" role="status"><strong>⚠ Aviso:</strong> ${esc(s.nombre)} recibió
+        ${esc(d.ultimoAviso.numReportes)} reportes en menos de una hora (${esc(fechaHora(d.ultimoAviso.fecha))}).
+        Aviso registrado para ${esc(d.ultimoAviso.email)}.
+        ${desactivadas ? '<br>Ahora las notificaciones de este servicio están desactivadas: no se registrarán avisos nuevos.' : ''}</div>`;
+    } else if (desactivadas) {
+      cajaAviso = '<div class="caja-aviso neutra">Las notificaciones de este servicio están desactivadas. Puedes activarlas en «Mi empresa» → «Gestionar servicios».</div>';
     } else {
-      cajaAviso = '<div class="caja-aviso neutra">Todavía no se ha enviado ningún aviso.</div>';
+      cajaAviso = `<div class="caja-aviso neutra">Todavía no hay avisos. Se registra uno cuando el servicio recibe ${esc(d.umbral)} reportes o más en menos de una hora.</div>`;
     }
 
     $panel.innerHTML = `
@@ -65,12 +69,12 @@ async function cargar() {
           ${comparaHora(s.reportes24h, d.reportesAyerHora)}
         </article>
         <article class="stat">
-          <p class="etiqueta">Reportes críticos (última hora)</p>
+          <p class="etiqueta">Reportes en la última hora</p>
           <p class="grande">${esc(d.criticosHora)}</p>
-          <p class="sub-stat">Umbral de aviso: ${esc(d.umbral)} por hora</p>
+          <p class="sub-stat">Se avisa a partir de ${esc(d.umbral)} por hora</p>
         </article>
         <article class="stat">
-          <p class="etiqueta">Avisos por correo enviados hoy</p>
+          <p class="etiqueta">Avisos hoy</p>
           <p class="grande">${esc(d.avisosHoy)}</p>
           <p class="sub-stat">Último: ${d.ultimoAviso ? esc(horaCorta(d.ultimoAviso.fecha)) + ' h' : '—'}</p>
         </article>

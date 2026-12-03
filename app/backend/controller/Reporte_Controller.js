@@ -3,6 +3,7 @@
 
 const ReporteDAO = require('../dao/Reporte_DAO');
 const ReporteVO = require('../vo/Reporte_VO');
+const AvisoDAO = require('../dao/Aviso_DAO');
 
 const parseId = (req) => {
   const id = Number(req.params.id);
@@ -43,6 +44,15 @@ const create = async (req, res, next) => {
       return res.status(400).json({ error: 'id_usuario, id_servicio, id_tipo son obligatorios y deben ser enteros positivos' });
     }
     const created = await ReporteDAO.create(new ReporteVO({ id_usuario, id_servicio, id_tipo, fecha_hora }));
+
+    // Con cada reporte nuevo se comprueba si el servicio ha llegado al umbral de aviso.
+    // Si esta comprobación falla, el reporte ya está guardado: solo se anota el error.
+    try {
+      await AvisoDAO.registrarSiProcede(created.id_servicio, created.id_reporte);
+    } catch (err) {
+      console.error('No se ha podido comprobar el aviso del servicio', created.id_servicio, err);
+    }
+
     res.status(201).json(created);
   } catch (err) {
     next(err);

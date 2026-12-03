@@ -2,15 +2,9 @@
 /*Los usan: ficha pública, panel de la empresa, resumen y ficha de admin.*/
 /*Las páginas siguen llamando a graficoLinea() y roscoTipos(), que devuelven HTML:*/
 /*un contenedor con los datos y, dentro, un gráfico SVG sencillo de respaldo.*/
-/*Cuando Chart.js está cargado, cada contenedor se cambia por un <canvas> de Chart.js.*/
-/*Si Chart.js no se puede cargar (sin internet y sin copia local), se queda el SVG.*/
-
-/*Dónde buscar Chart.js: primero la dependencia de npm que sirve el backend (server.js)*/
-/*y, solo si fallase, el CDN*/
-const CHARTJS_URLS = [
-  '/js/vendor/chart.umd.js',
-  'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js',
-];
+/*Chart.js NO se descarga desde aquí: lo carga cada página con su propia etiqueta*/
+/*<script src="/js/vendor/chart.umd.js" defer></script>, antes de este archivo.*/
+/*Cada contenedor se cambia por un <canvas> de Chart.js; si Chart.js no estuviera, se queda el SVG.*/
 
 /*Colores del rosco según el tipo de reporte (igual en todas las zonas: tienen significado)*/
 const COLOR_TIPO = { 'No operativo': '#b81d33', 'Mal rendimiento': '#cc7a00', 'Otro problema': '#2f6db5' };
@@ -202,16 +196,8 @@ function pintarGraficos() {
   document.querySelectorAll('[data-grafico]:not([data-listo])').forEach(crearChart);
 }
 
-/*Carga Chart.js probando las direcciones en orden; si ninguna funciona, se quedan los SVG*/
-(function cargarChartJs(i = 0) {
-  if (typeof Chart !== 'undefined') { pintarGraficos(); return; }
-  if (i >= CHARTJS_URLS.length) return;
-  const s = document.createElement('script');
-  s.src = CHARTJS_URLS[i];
-  s.onload = pintarGraficos;
-  s.onerror = () => { s.remove(); cargarChartJs(i + 1); };
-  document.head.appendChild(s);
-}());
+/*Por si la página ya tiene algún gráfico al cargar*/
+pintarGraficos();
 
 /*Las páginas pintan los gráficos más tarde (al recibir los datos de la API):*/
 /*se vigila la página para dibujarlos en cuanto aparezcan*/

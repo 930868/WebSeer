@@ -139,6 +139,33 @@ CROSS JOIN LATERAL generate_series(1, h.n) AS g
 JOIN comunes c ON c.rn = (g % 6) + 1;
 
 -- ---------------------------------------------------------------------
+-- Racha de 10 reportes en 40 minutos sobre TechNova Cloud (hace unas 2 horas)
+-- y el aviso que generó al llegar al décimo (umbral: 10 reportes en 1 hora).
+-- Los reportes nuevos que lleguen por la web generan sus avisos automáticamente.
+-- ---------------------------------------------------------------------
+WITH comunes AS (
+    SELECT id_usuario, row_number() OVER (ORDER BY id_usuario) AS rn
+    FROM sisinf_p3.usuario_comun
+),
+base AS (
+    SELECT GREATEST(date_trunc('day', now()), now() - interval '150 minutes') AS inicio
+)
+INSERT INTO sisinf_p3.reporte (id_usuario, id_servicio, id_tipo, fecha_hora)
+SELECT c.id_usuario, s.id_servicio, t.id_tipo, b.inicio + make_interval(mins => g * 4)
+FROM generate_series(1, 10) AS g
+CROSS JOIN base b
+JOIN sisinf_p3.servicio s     ON s.dominio_url = 'technova.es'
+JOIN sisinf_p3.tipo_reporte t ON t.nombre = CASE WHEN g % 3 = 0 THEN 'Mal rendimiento' ELSE 'No operativo' END
+JOIN comunes c ON c.rn = (g % 6) + 1;
+
+INSERT INTO sisinf_p3.aviso (id_servicio, id_reporte, fecha_hora, email, num_reportes)
+SELECT r.id_servicio, r.id_reporte, r.fecha_hora, 'avisos@technova.es', 10
+FROM sisinf_p3.reporte r
+JOIN sisinf_p3.servicio s ON s.id_servicio = r.id_servicio AND s.dominio_url = 'technova.es'
+ORDER BY r.id_reporte DESC   -- el último reporte insertado: el décimo de la racha
+LIMIT 1;
+
+-- ---------------------------------------------------------------------
 -- Métricas (valoración en estrellas de cada servicio)
 -- ---------------------------------------------------------------------
 INSERT INTO sisinf_p3.metrica (id_servicio, fecha_calculo, estrellas, descripcion_estado, num_reportes)

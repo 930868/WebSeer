@@ -96,8 +96,8 @@ async function cargar() {
 
       <div class="stats">
         <article class="stat"><p class="etiqueta">Reportes en las últimas 24 h</p><p class="grande">${esc(s.reportes24h)}</p></article>
-        <article class="stat"><p class="etiqueta">Reportes críticos (última hora)</p><p class="grande">${esc(d.criticosHora)}</p><p class="sub-stat">Umbral de aviso: ${esc(d.umbral)} por hora</p></article>
-        <article class="stat"><p class="etiqueta">Avisos por correo enviados hoy</p><p class="grande">${esc(d.avisosHoy)}</p><p class="sub-stat">Último: ${d.ultimoAviso ? esc(horaCorta(d.ultimoAviso.fecha)) + ' h' : '—'}</p></article>
+        <article class="stat"><p class="etiqueta">Reportes en la última hora</p><p class="grande">${esc(d.criticosHora)}</p><p class="sub-stat">Se avisa a partir de ${esc(d.umbral)} por hora</p></article>
+        <article class="stat"><p class="etiqueta">Avisos hoy</p><p class="grande">${esc(d.avisosHoy)}</p><p class="sub-stat">Último: ${d.ultimoAviso ? esc(horaCorta(d.ultimoAviso.fecha)) + ' h' : '—'}</p></article>
         <article class="stat"><p class="etiqueta">Valoración de WebSeer</p>
           <p class="valoracion">${estrellasSolo(s.estrellas)} <strong>${s.estrellas.toFixed(1).replace('.', ',')} / 5</strong></p>
           <p class="sub-stat">${FRASE_ESTADO[s.estado] || ''}</p></article>
