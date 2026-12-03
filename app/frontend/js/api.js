@@ -61,7 +61,7 @@ function detalleDesdeApi(r) {
     criticosHora: Number(r.reportes_criticos_hora ?? 0),
     umbral: Number(r.umbral_aviso ?? 10),
     avisosHoy: Number(r.avisos_hoy ?? 0),
-    ultimoAviso: r.ultimo_aviso ? { fecha: r.ultimo_aviso.fecha_hora, email: r.ultimo_aviso.email } : null,
+    ultimoAviso: r.ultimo_aviso ? { fecha: r.ultimo_aviso.fecha_hora, email: r.ultimo_aviso.email, numReportes: r.ultimo_aviso.num_reportes } : null,
     ultimosReportes: (r.ultimos_reportes ?? []).map((x) => ({ fecha: x.fecha_hora, tipo: x.tipo, gravedad: x.gravedad, aviso: x.aviso ?? '' })),
   };
 }
@@ -164,11 +164,12 @@ const igual = (a, b) => Number(a) === Number(b);
 /*Una única carga de las tablas que se usan para completar las vistas.
   Evita peticiones repetidas al construir listados, fichas y resúmenes.*/
 async function cargarDatos() {
-  const [servicios, reportes, tipos, metricas, solicitudes, empresas, usuarios, visitas] = await Promise.all([
+  const [servicios, reportes, tipos, metricas, solicitudes, empresas, usuarios, visitas, avisos] = await Promise.all([
     listar('servicios'), listar('reportes'), listar('tipos_reporte'), listar('metricas'),
     listar('solicitudes_asociacion'), listar('empresas'), listar('usuarios'), listar('visitas_diarias'),
+    listar('avisos'),
   ]);
-  return { servicios, reportes, tipos, metricas, solicitudes, empresas, usuarios, visitas };
+  return { servicios, reportes, tipos, metricas, solicitudes, empresas, usuarios, visitas, avisos };
 }
 
 /*Nombre de un tipo de reporte y gravedad asociada (tabla Tipos_Reporte)*/
@@ -246,10 +247,13 @@ function empresaEnriquecida(e, ctx) {
   return { ...e, representante: representante?.nombre ?? '' };
 }
 
+/*Reportes en una hora a partir de los cuales se registra un aviso (igual que UMBRAL_AVISO en Aviso_DAO.js)*/
+const UMBRAL_AVISO = 10;
+
 /*Detalle compartido por el panel de empresa y la ficha de administración.
   El perfil (contacto y correo de avisos) es el de la empresa y las notificaciones
-  son las de la solicitud aprobada. El envío real de correos no está implementado:
-  avisos enviados y último aviso se dejan a 0 / vacío.*/
+  son las de la solicitud aprobada. Los avisos los registra el backend al recibir
+  reportes (tabla Aviso); el correo no se envía de verdad, queda registrado.*/
 function detalleServicio(id, ctx) {
   const fila = ctx.servicios.find((s) => igual(s.id_servicio, id));
   if (!fila) throw new Error('No encontrado');
@@ -261,38 +265,50 @@ function detalleServicio(id, ctx) {
     avisos_criticos: aprobada.notificaciones !== false, resumen_semanal: false,
   } : null;
 
-  /*Reportes críticos (gravedad alta) de la última hora y reportes de ayer hasta esta misma hora*/
+  /*Reportes de la última hora (los que cuentan para el aviso) y reportes de ayer hasta esta misma hora*/
   const HORA = 60 * 60 * 1000;
   const ahora = Date.now();
   const inicioAyer = new Date();
   inicioAyer.setHours(0, 0, 0, 0);
   inicioAyer.setDate(inicioAyer.getDate() - 1);
   const delServicio = ctx.reportes.filter((r) => igual(r.id_servicio, id));
-  const criticosHora = delServicio.filter((r) =>
-    tipoPorId(ctx.tipos, r.id_tipo)?.gravedad === 'alta' && ahora - new Date(r.fecha_hora).getTime() <= HORA).length;
+  const ultimaHora = delServicio.filter((r) => ahora - new Date(r.fecha_hora).getTime() <= HORA).length;
   const ayerHastaAhora = delServicio.filter((r) => {
     const t = new Date(r.fecha_hora).getTime();
     return t >= inicioAyer.getTime() && t <= ahora - 24 * HORA;
   }).length;
-  const ultimosReportes = ctx.reportes
-    .filter((r) => igual(r.id_servicio, id))
-    .sort((a, b) => String(b.fecha_hora).localeCompare(String(a.fecha_hora)))
+
+  /*Avisos del servicio (el backend los devuelve del más reciente al más antiguo)*/
+  const avisos = ctx.avisos.filter((a) => igual(a.id_servicio, id));
+  const hoy = hoyISO();
+  const avisosHoy = avisos.filter((a) => fechaISO(new Date(a.fecha_hora)) === hoy).length;
+  const ultimo = avisos[0] ?? null;
+  /*Reporte que provocó cada aviso -> texto de la columna "Estado del aviso"*/
+  const avisoPorReporte = new Map(avisos.filter((a) => a.id_reporte != null).map((a) => [Number(a.id_reporte), a]));
+
+  const ultimosReportes = delServicio
+    .slice()
+    .sort((a, b) => new Date(b.fecha_hora) - new Date(a.fecha_hora))
     .slice(0, 8)
-    .map((r) => ({
-      fecha_hora: r.fecha_hora,
-      tipo: tipoPorId(ctx.tipos, r.id_tipo)?.nombre ?? '',
-      gravedad: tipoPorId(ctx.tipos, r.id_tipo)?.gravedad ?? '',
-    }));
+    .map((r) => {
+      const aviso = avisoPorReporte.get(Number(r.id_reporte));
+      return {
+        fecha_hora: r.fecha_hora,
+        tipo: tipoPorId(ctx.tipos, r.id_tipo)?.nombre ?? '',
+        gravedad: tipoPorId(ctx.tipos, r.id_tipo)?.gravedad ?? '',
+        aviso: aviso ? `Aviso registrado (${aviso.num_reportes} reportes en 1 h)` : '—',
+      };
+    });
 
   return detalleDesdeApi({
     servicio,
     empresa: empresa ? empresaEnriquecida(empresa, ctx) : null,
     perfil,
     reportes_ayer_hora: ayerHastaAhora,
-    reportes_criticos_hora: criticosHora,
-    umbral_aviso: 10,
-    avisos_hoy: 0,
-    ultimo_aviso: null,
+    reportes_criticos_hora: ultimaHora,
+    umbral_aviso: UMBRAL_AVISO,
+    avisos_hoy: avisosHoy,
+    ultimo_aviso: ultimo ? { fecha_hora: ultimo.fecha_hora, email: ultimo.email, num_reportes: ultimo.num_reportes } : null,
     ultimos_reportes: ultimosReportes,
   });
 }

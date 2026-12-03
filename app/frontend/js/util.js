@@ -90,17 +90,16 @@ function horaCorta(iso) {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-/*Gravedad de un tipo de reporte (campo "gravedad" de Tipo_Reporte)*/
-const GRAVEDAD_CRITICA = 3; /*a partir de 3 se considera crítico*/
-const etiquetaGravedad = (g) => (g >= GRAVEDAD_CRITICA ? 'Crítico' : 'Normal');
+/*Gravedad de un tipo de reporte (campo "gravedad" de Tipo_Reporte: 'alta' | 'media' | 'baja')*/
+const GRAVEDADES = { alta: 'Crítica', media: 'Media', baja: 'Baja' };
+const etiquetaGravedad = (g) => GRAVEDADES[String(g).toLowerCase()] || '—';
 
-/*Barra de secciones de un servicio de empresa: "← Mi empresa | Mi panel"*/
+/*Barra de vuelta en el panel de un servicio de empresa: "← Mi empresa"*/
 /*(el perfil y las notificaciones se gestionan desde Mi empresa)*/
-function subnavEmpresa(id) {
+function subnavEmpresa() {
   return `
-    <nav class="subnav" aria-label="Secciones del servicio">
+    <nav class="subnav" aria-label="Volver">
       <a class="volver" href="/empresa">← Mi empresa</a>
-      <a href="/empresa_servicio.html?id=${encodeURIComponent(id)}" aria-current="page">Mi panel</a>
     </nav>`;
 }
 

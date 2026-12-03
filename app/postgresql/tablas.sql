@@ -111,11 +111,24 @@ CREATE TABLE sisinf_p3.metrica (
     num_reportes INTEGER NOT NULL CHECK (num_reportes >= 0)
 );
 
+-- Avisos a la empresa de un servicio cuando recibe muchos reportes en poco tiempo
+-- (los registra el backend al crear un reporte; ver Aviso_DAO.registrarSiProcede)
+CREATE TABLE sisinf_p3.aviso (
+    id_aviso INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_servicio INTEGER NOT NULL REFERENCES sisinf_p3.servicio(id_servicio) ON DELETE CASCADE,
+    id_reporte INTEGER REFERENCES sisinf_p3.reporte(id_reporte) ON DELETE SET NULL,  -- reporte que lo provocó
+    fecha_hora TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    email VARCHAR(254) NOT NULL,          -- correo de avisos de la empresa
+    num_reportes INTEGER NOT NULL CHECK (num_reportes > 0)
+);
+
+
 CREATE INDEX idx_solicitud_admin ON sisinf_p3.solicitud_asociacion(id_admin);
 CREATE INDEX idx_solicitud_empresa ON sisinf_p3.solicitud_asociacion(id_empresa);
 CREATE INDEX idx_reporte_usuario ON sisinf_p3.reporte(id_usuario);
 CREATE INDEX idx_reporte_servicio_fecha ON sisinf_p3.reporte(id_servicio, fecha_hora);
 CREATE INDEX idx_reporte_tipo ON sisinf_p3.reporte(id_tipo);
 CREATE INDEX idx_metrica_servicio_fecha ON sisinf_p3.metrica(id_servicio, fecha_calculo);
+CREATE INDEX idx_aviso_servicio_fecha ON sisinf_p3.aviso(id_servicio, fecha_hora);
 
 COMMIT;

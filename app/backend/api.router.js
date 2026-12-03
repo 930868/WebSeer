@@ -13,6 +13,7 @@ const SolicitudAsociacionController = require('./controller/Solicitud_Asociacion
 const TipoReporteController = require('./controller/Tipo_reporte_Controller');
 const ReporteController = require('./controller/Reporte_Controller');
 const MetricaController = require('./controller/Metrica_Controller');
+const AvisoController = require('./controller/Aviso_Controller');
 
 const router = express.Router();
 
@@ -75,5 +76,9 @@ router.get('/api/metricas/:id', MetricaController.getById);
 router.post('/api/metricas', MetricaController.create);
 router.put('/api/metricas/:id', MetricaController.update);
 router.delete('/api/metricas/:id', MetricaController.remove);
+
+// Avisos a empresas (solo lectura: los crea el backend al recibir reportes)
+router.get('/api/avisos', AvisoController.getAll);
+router.get('/api/avisos/:id', AvisoController.getById);
 
 module.exports = router;
