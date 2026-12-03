@@ -187,7 +187,8 @@ function datosServicio(r, ctx) {
   const reportes = ctx.reportes.filter((x) => igual(x.id_servicio, r.id_servicio));
   const hoy = hoyISO();
   const ayer = diasAtras(1);
-  const fechaDe = (x) => String(x.fecha_hora ?? '').slice(0, 10);
+  /*Fecha local (España) del reporte; la BD la devuelve en UTC*/
+  const fechaDe = (x) => (x.fecha_hora ? fechaISO(new Date(x.fecha_hora)) : '');
   const reportesHoy = reportes.filter((x) => fechaDe(x) === hoy);
   const ultimasMetricas = ctx.metricas
     .filter((m) => igual(m.id_servicio, r.id_servicio))
@@ -206,8 +207,11 @@ function datosServicio(r, ctx) {
     ultimo_reporte: ultimoReporte
       ? { fecha_hora: ultimoReporte.fecha_hora, tipo: tipoPorId(ctx.tipos, ultimoReporte.id_tipo)?.nombre ?? '' }
       : null,
-    /*La tabla Reporte solo guarda fecha (DATE), no hora: no hay serie horaria real*/
-    serie_24h: Array(24).fill(0),
+    /*Reportes de hoy agrupados por hora (posición 0 = de 00:00 a 00:59, ...)*/
+    serie_24h: reportesHoy.reduce((serie, x) => {
+      serie[new Date(x.fecha_hora).getHours()]++;
+      return serie;
+    }, Array(24).fill(0)),
     tipos: ctx.tipos.map((t) => ({
       id_tipo: t.id_tipo, nombre: t.nombre,
       cantidad: reportes.filter((x) => igual(x.id_tipo, t.id_tipo)).length,

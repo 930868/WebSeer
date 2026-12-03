@@ -1,2 +1,5 @@
-docker-compose stop backend
-docker-compose up -d --build backend
+#!/usr/bin/env bash
+
+set -euo pipefail
+cd "$(dirname "$0")"
+docker compose up -d --build backend

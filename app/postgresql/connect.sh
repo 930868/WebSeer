@@ -1,1 +1,4 @@
-psql postgresql://postgres:postgres@localhost:5432/postgres
+#!/usr/bin/env bash
+cd "$(dirname "$0")/.."
+
+docker compose exec postgre psql -U postgres -d postgres
