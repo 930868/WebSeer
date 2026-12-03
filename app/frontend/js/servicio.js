@@ -1,8 +1,8 @@
 /*servicio.js — Ficha pública de un servicio: cifras, gráficos y estado actual*/
-/*(los gráficos SVG vienen de graficos.js, compartido con empresa y administración)*/
+/*(los gráficos vienen de graficos.js, compartido con empresa y administración)*/
 
 const $ficha = document.getElementById('ficha');
-const MIN_MUESTRA = 10; /*reportes mínimos para mostrar gráficos*/
+const MIN_MUESTRA = 1; /*reportes mínimos para mostrar gráficos (con uno ya se muestran)*/
 /*Clase de color del cuadro "Estado actual" según el estado del servicio*/
 const CLASE_ESTADO = { operativo: 'ok', rendimiento_bajo: 'warn', no_operativo: 'bad' };
 
@@ -45,13 +45,13 @@ async function cargar() {
     const estadoTxt = (ESTADOS[s.estado] || ESTADOS.operativo)[1];
     const puntos = tramosHorarios(s.serie);
 
-    /*Los gráficos solo se muestran si hay suficientes reportes para ser representativos*/
+    /*Los gráficos se muestran en cuanto el servicio tiene algún reporte*/
     const graficos = s.totalReportes >= MIN_MUESTRA
       ? `<div class="graficos">
            <section class="tarjeta"><h2>Reportes a lo largo del día</h2>${graficoLinea(puntos, resumenHorario(puntos))}</section>
            <section class="tarjeta"><h2>Tipos de reporte</h2>${roscoTipos(s.tipos)}</section>
          </div>`
-      : '<p class="aviso">Todavía no hay suficientes reportes para mostrar métricas representativas.</p>';
+      : '<p class="aviso">Este servicio todavía no tiene reportes.</p>';
 
     $ficha.innerHTML = `
       <nav class="migas" aria-label="Migas de pan">
