@@ -5,7 +5,7 @@
 const db = require('../db/pool');
 const EmpresaVO = require('../vo/Empresa_VO');
 
-const COLUMNAS = 'id_empresa, nombre, telefono, email_contacto, id_representante, persona_contacto, email_avisos';
+const COLUMNAS = 'id_empresa, nombre, telefono, email_contacto, id_representante, persona_contacto';
 
 class EmpresaDAO {
 
@@ -23,13 +23,13 @@ class EmpresaDAO {
 
   // Recibe un EmpresaVO y lo introduce en la tabla empresa
   static async create(vo) {
-    const row = await db.one(`INSERT INTO sisinf_p3.empresa (nombre, telefono, email_contacto, id_representante, persona_contacto, email_avisos) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${COLUMNAS}`, [vo.nombre, vo.telefono, vo.email_contacto, vo.id_representante, vo.persona_contacto, vo.email_avisos]);
+    const row = await db.one(`INSERT INTO sisinf_p3.empresa (nombre, telefono, email_contacto, id_representante, persona_contacto) VALUES ($1, $2, $3, $4, $5) RETURNING ${COLUMNAS}`, [vo.nombre, vo.telefono, vo.email_contacto, vo.id_representante, vo.persona_contacto]);
     return EmpresaVO.fromRow(row);
   }
 
   // Devuelve el VO actualizado o null si no existe
   static async update(vo) {
-    const row = await db.oneOrNone(`UPDATE sisinf_p3.empresa SET nombre = $1, telefono = $2, email_contacto = $3, id_representante = $4, persona_contacto = $5, email_avisos = $6 WHERE id_empresa = $7 RETURNING ${COLUMNAS}`, [vo.nombre, vo.telefono, vo.email_contacto, vo.id_representante, vo.persona_contacto, vo.email_avisos, vo.id_empresa]);
+    const row = await db.oneOrNone(`UPDATE sisinf_p3.empresa SET nombre = $1, telefono = $2, email_contacto = $3, id_representante = $4, persona_contacto = $5 WHERE id_empresa = $6 RETURNING ${COLUMNAS}`, [vo.nombre, vo.telefono, vo.email_contacto, vo.id_representante, vo.persona_contacto, vo.id_empresa]);
     return EmpresaVO.fromRow(row);
   }
 

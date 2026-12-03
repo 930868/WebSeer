@@ -36,7 +36,7 @@ class AvisoDAO {
         SELECT
           (SELECT count(*) FROM sisinf_p3.reporte
              WHERE id_servicio = $1 AND fecha_hora > now() - interval '1 hour') AS recientes,
-          (SELECT COALESCE(NULLIF(e.email_avisos, ''), e.email_contacto)
+          (SELECT e.email_contacto
              FROM sisinf_p3.solicitud_asociacion s
              JOIN sisinf_p3.empresa e ON e.id_empresa = s.id_empresa
              WHERE s.id_servicio = $1 AND s.estado = 'aprobada' AND s.notificaciones

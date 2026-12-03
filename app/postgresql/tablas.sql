@@ -35,13 +35,11 @@ COMMENT ON COLUMN sisinf_p3.usuario.contrasena IS 'Hash';
 
 
 CREATE TABLE sisinf_p3.administrador (
-    id_admin INTEGER PRIMARY KEY REFERENCES sisinf_p3.usuario(id_usuario),
-    num_empresas_as INTEGER NOT NULL DEFAULT 0 CHECK (num_empresas_as >= 0)
+    id_admin INTEGER PRIMARY KEY REFERENCES sisinf_p3.usuario(id_usuario)
 );
 
 CREATE TABLE sisinf_p3.usuario_comun (
-    id_usuario INTEGER PRIMARY KEY REFERENCES sisinf_p3.usuario(id_usuario),
-    telefono VARCHAR(9)
+    id_usuario INTEGER PRIMARY KEY REFERENCES sisinf_p3.usuario(id_usuario)
 );
 
 CREATE TABLE sisinf_p3.visita_diaria (
@@ -54,20 +52,18 @@ CREATE TABLE sisinf_p3.servicio (
     dominio_url VARCHAR(256) NOT NULL UNIQUE,
     nombre_servicio VARCHAR(128) NOT NULL,
     estado_descripcion VARCHAR(2048),
-    num_reportes INTEGER,
     fecha_alta DATE NOT NULL
 );
 
--- empresa y solicitud_asociacion se referencian mutuamente:
--- se crea empresa sin esas FK y se añaden después con ALTER TABLE.
+-- Empresa: cada una tiene un representante (usuario común) y su correo de contacto,
+-- al que se envían los informes y las denegaciones.
 CREATE TABLE sisinf_p3.empresa (
     id_empresa INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre VARCHAR(150) NOT NULL,
     telefono VARCHAR(9),
-    email_contacto VARCHAR(254) NOT NULL UNIQUE,
+    email_contacto VARCHAR(254) NOT NULL,
     id_representante INTEGER REFERENCES sisinf_p3.usuario_comun(id_usuario),
-    persona_contacto VARCHAR(100),   -- perfil de la empresa
-    email_avisos VARCHAR(254)        -- correo al que se envían los avisos
+    persona_contacto VARCHAR(100)    -- perfil de la empresa
 );
 
 CREATE TABLE sisinf_p3.solicitud_asociacion (
@@ -78,7 +74,7 @@ CREATE TABLE sisinf_p3.solicitud_asociacion (
     estado VARCHAR(256),
     fecha_solicitud DATE,
     fecha_revision DATE,
-    notificaciones BOOLEAN NOT NULL DEFAULT TRUE,  -- avisos por correo de ese servicio
+    notificaciones BOOLEAN NOT NULL DEFAULT TRUE,  -- avisos de ese servicio activados o no
     CHECK (fecha_revision IS NULL OR fecha_revision >= fecha_solicitud)
 );
 
@@ -106,9 +102,7 @@ CREATE TABLE sisinf_p3.metrica (
     id_metrica INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_servicio INTEGER NOT NULL REFERENCES sisinf_p3.servicio(id_servicio),
     fecha_calculo DATE NOT NULL DEFAULT CURRENT_DATE,
-    estrellas INTEGER NOT NULL CHECK (estrellas BETWEEN 0 AND 5),
-    descripcion_estado TEXT,
-    num_reportes INTEGER NOT NULL CHECK (num_reportes >= 0)
+    estrellas INTEGER NOT NULL CHECK (estrellas BETWEEN 0 AND 5)
 );
 
 -- Avisos a la empresa de un servicio cuando recibe muchos reportes en poco tiempo
@@ -118,8 +112,19 @@ CREATE TABLE sisinf_p3.aviso (
     id_servicio INTEGER NOT NULL REFERENCES sisinf_p3.servicio(id_servicio) ON DELETE CASCADE,
     id_reporte INTEGER REFERENCES sisinf_p3.reporte(id_reporte) ON DELETE SET NULL,  -- reporte que lo provocó
     fecha_hora TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    email VARCHAR(254) NOT NULL,          -- correo de avisos de la empresa
+    email VARCHAR(254) NOT NULL,          -- correo de contacto de la empresa
     num_reportes INTEGER NOT NULL CHECK (num_reportes > 0)
+);
+
+
+-- Informes de actividad enviados por el administrador a una empresa (máximo uno al día).
+-- "desde" es el inicio del periodo que resume: el informe anterior o el alta de la cuenta.
+CREATE TABLE sisinf_p3.informe (
+    id_informe INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_empresa INTEGER NOT NULL REFERENCES sisinf_p3.empresa(id_empresa) ON DELETE CASCADE,
+    fecha_hora TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    email VARCHAR(254) NOT NULL,          -- correo al que se envió
+    desde TIMESTAMPTZ
 );
 
 
@@ -130,5 +135,6 @@ CREATE INDEX idx_reporte_servicio_fecha ON sisinf_p3.reporte(id_servicio, fecha_
 CREATE INDEX idx_reporte_tipo ON sisinf_p3.reporte(id_tipo);
 CREATE INDEX idx_metrica_servicio_fecha ON sisinf_p3.metrica(id_servicio, fecha_calculo);
 CREATE INDEX idx_aviso_servicio_fecha ON sisinf_p3.aviso(id_servicio, fecha_hora);
+CREATE INDEX idx_informe_empresa_fecha ON sisinf_p3.informe(id_empresa, fecha_hora);
 
 COMMIT;

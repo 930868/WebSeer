@@ -62,7 +62,6 @@ function tarjetaPerfil(p) {
       <h2>Perfil y avisos</h2>
       <dl class="dl-ficha">
         <dt>Persona de contacto</dt><dd>${esc(p.personaContacto || '—')}</dd>
-        <dt>Correo de avisos</dt><dd>${esc(p.emailAvisos || '—')}</dd>
         <dt>Notificaciones de este servicio</dt><dd>${onOff(p.avisosCriticos)}</dd>
       </dl>
     </section>`;

@@ -1,6 +1,6 @@
 /*solicitudes.js — Admin: revisión de solicitudes de asociación*/
 /*(tabla Solicitud_Asociacion: pendiente -> aprobada / rechazada)*/
-/*Al rechazar se pide un motivo en un pop-up; se enviaría por correo a la empresa.*/
+/*Al rechazar se pide un motivo en un pop-up y se envía por correo a la empresa (EmailJS, ver correo.js).*/
 
 const $tabla = document.getElementById('tabla');
 const $msg = document.getElementById('msg');
@@ -61,7 +61,7 @@ $tabla.addEventListener('click', async (e) => {
   if (b.dataset.estado === 'rechazada') {
     const r = await dialogo({
       titulo: `Rechazar solicitud de ${sol ? sol.empresa : 'la empresa'}`,
-      texto: 'Indica el motivo. Se enviará por correo a la empresa.',
+      texto: `Indica el motivo. Se enviará por correo a ${sol && sol.email ? sol.email : 'la empresa'}.`,
       campos: [{ nombre: 'motivo', etiqueta: 'Motivo del rechazo', tipo: 'textarea', placeholder: 'Escribe el motivo...', obligatorio: true, errorVacio: 'El motivo es obligatorio.' }],
       textoOk: 'Confirmar rechazo',
       peligro: true,
@@ -73,8 +73,10 @@ $tabla.addEventListener('click', async (e) => {
 
   b.disabled = true; /*evita dobles clics*/
   try {
-    await api.resolverSolicitud(b.dataset.id, b.dataset.estado, motivo);
-    mostrar($msg, 'exito', `Solicitud ${b.dataset.estado}.`);
+    const { correo } = await api.resolverSolicitud(b.dataset.id, b.dataset.estado, motivo);
+    if (!correo) mostrar($msg, 'exito', `Solicitud ${b.dataset.estado}.`);
+    else if (correo.enviado) mostrar($msg, 'exito', `Solicitud rechazada. Se ha enviado el motivo por correo a ${correo.email}.`);
+    else mostrar($msg, 'aviso', `Solicitud rechazada, pero no se ha podido enviar el correo a la empresa: ${correo.error}`);
     cargar();
   } catch (err) {
     mostrar($msg, 'error', err.message);

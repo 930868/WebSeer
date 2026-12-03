@@ -36,14 +36,11 @@ const getById = async (req, res, next) => {
 
 const create = async (req, res, next) => {
   try {
-    const { id_admin, num_empresas_as = null } = req.body;
+    const { id_admin } = req.body;
     if (!Number.isInteger(id_admin) || id_admin <= 0) {
       return res.status(400).json({ error: 'id_admin debe ser un entero positivo' });
     }
-    if (num_empresas_as != null && (!Number.isInteger(num_empresas_as) || num_empresas_as < 0)) {
-      return res.status(400).json({ error: 'num_empresas_as debe ser un entero no negativo' });
-    }
-    const created = await AdministradorDAO.create(new AdministradorVO({ id_admin, num_empresas_as }));
+    const created = await AdministradorDAO.create(new AdministradorVO({ id_admin }));
     res.status(201).json(created);
   } catch (err) {
     next(err);
@@ -55,11 +52,7 @@ const update = async (req, res, next) => {
     const id = parseId(req);
     if (id == null) return res.status(400).json({ error: 'Id no válido' });
 
-    const { num_empresas_as = null } = req.body;
-    if (num_empresas_as != null && (!Number.isInteger(num_empresas_as) || num_empresas_as < 0)) {
-      return res.status(400).json({ error: 'num_empresas_as debe ser un entero no negativo' });
-    }
-    const updated = await AdministradorDAO.update(new AdministradorVO({ id_admin: id, num_empresas_as }));
+    const updated = await AdministradorDAO.update(new AdministradorVO({ id_admin: id }));
     if (updated == null) return res.status(404).json({ error: 'No encontrado' });
     res.json(updated);
   } catch (err) {

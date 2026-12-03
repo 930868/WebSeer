@@ -1,6 +1,6 @@
 /*about.js — About Us y Contacto*/
-/*El formulario NO envía nada de verdad: valida y enseña la pantalla*/
-/*"Mensaje enviado" como si el correo hubiese llegado.*/
+/*El formulario envía un correo al buzón del grupo con EmailJS (ver correo.js y api.enviarContacto).*/
+/*Solo se enseña la pantalla "Mensaje enviado" si el correo ha salido bien.*/
 
 const form = document.getElementById('form-contacto');
 const error = document.getElementById('error');
@@ -24,10 +24,21 @@ form.addEventListener('submit', async (e) => {
   if (datos.mensaje.length < 10) { mostrar(error, 'error', 'Escribe un mensaje de al menos 10 caracteres.'); form.mensaje.focus(); return; }
   if (!form.acepto.checked) { mostrar(error, 'error', 'Debes aceptar el uso de tus datos para poder responderte.'); form.acepto.focus(); return; }
 
-  /*No se envía nada: se muestra la pantalla de "Mensaje enviado"*/
-  $vistaForm.hidden = true;
-  $vistaOk.hidden = false;
-  document.getElementById('titulo-ok').focus();
+  /*Envío del correo: el botón se desactiva mientras tanto para evitar dobles envíos*/
+  const boton = form.querySelector('button[type="submit"]');
+  boton.disabled = true;
+  boton.textContent = 'Enviando…';
+  try {
+    await api.enviarContacto(datos);
+    $vistaForm.hidden = true;
+    $vistaOk.hidden = false;
+    document.getElementById('titulo-ok').focus();
+  } catch (err) {
+    mostrar(error, 'error', err.message);
+  } finally {
+    boton.disabled = false;
+    boton.textContent = 'Enviar mensaje';
+  }
 });
 
 /*"Enviar otro mensaje" vuelve al formulario vacío*/

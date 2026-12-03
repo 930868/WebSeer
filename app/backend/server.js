@@ -9,8 +9,10 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
-// Chart.js (dependencia de npm) servido al navegador en /js/vendor/chart.umd.js
+// Librerías del navegador instaladas como dependencias de npm, servidas en /js/vendor/
+//   Chart.js -> /js/vendor/chart.umd.js      EmailJS -> /js/vendor/email.min.js
 app.use('/js/vendor', express.static(path.join(__dirname, 'node_modules', 'chart.js', 'dist')));
+app.use('/js/vendor', express.static(path.join(__dirname, 'node_modules', '@emailjs', 'browser', 'dist')));
 
 // Enrutador global de todas las tablas
 const api_router = require('./api.router');

@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="/css/comun.css">
   <script src="/js/auth.js"></script>
   <script src="/js/util.js" defer></script>
+  <script src="/js/vendor/email.min.js" defer></script>
+  <script src="/js/correo.js" defer></script>
   <script src="/js/api.js" defer></script>
   <script src="/js/componentes.js" defer></script>
   <script src="/js/about.js" defer></script>
@@ -37,7 +39,7 @@
           <p class="ayuda" style="margin:0"><a href="mailto:contacto@webseer.com">contacto@webseer.com</a> · Zaragoza, España</p>
         </section>
 
-        <!--Columna derecha: formulario de contacto (no envía nada, solo muestra la confirmación)-->
+        <!--Columna derecha: formulario de contacto (se envía por correo con EmailJS, ver about.js)-->
         <section class="tarjeta">
           <h2>Formulario de contacto</h2>
           <p id="error" class="error" role="alert" hidden></p>
@@ -70,7 +72,7 @@
       </div>
     </div>
 
-    <!--VISTA 2: pantalla de "Mensaje enviado" (oculta hasta que se envía el formulario)-->
+    <!--VISTA 2: pantalla de "Mensaje enviado" (solo si el correo ha salido bien)-->
     <section id="vista-ok" class="confirmacion" hidden>
       <div class="icono-ok" aria-hidden="true">✔</div>
       <h1 id="titulo-ok" tabindex="-1">Mensaje enviado</h1>

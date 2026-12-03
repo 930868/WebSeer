@@ -1,5 +1,6 @@
 /*auth.js — Sesión en el navegador y protección de páginas*/
-/*Solo decide qué se muestra: la seguridad real la hace el backend (sesión y rol en cada endpoint)*/
+/*Guarda quién ha iniciado sesión y redirige a la pantalla de acceso si una página lo requiere.*/
+/*Las comprobaciones son del navegador: la API no exige sesión ni comprueba el rol.*/
 /*Se carga sin defer para redirigir antes de pintar. Uso: data-requiere="comun" o "admin"*/
 
 /*Clave bajo la que se guarda la sesión (solo dura mientras la pestaña esté abierta)*/

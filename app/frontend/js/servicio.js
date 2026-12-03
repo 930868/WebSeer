@@ -2,7 +2,7 @@
 /*(los gráficos vienen de graficos.js, compartido con empresa y administración)*/
 
 const $ficha = document.getElementById('ficha');
-const MIN_MUESTRA = 1; /*reportes mínimos para mostrar gráficos (con uno ya se muestran)*/
+const MIN_MUESTRA = 1; /*reportes mínimos para mostrar los gráficos*/
 /*Clase de color del cuadro "Estado actual" según el estado del servicio*/
 const CLASE_ESTADO = { operativo: 'ok', rendimiento_bajo: 'warn', no_operativo: 'bad' };
 

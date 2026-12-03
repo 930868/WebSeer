@@ -1,4 +1,6 @@
-/*informes.js — Admin: envío de informes de ciberseguridad a empresas asociadas*/
+/*informes.js — Admin: envío de informes de actividad a las empresas asociadas*/
+/*El informe resume, servicio a servicio, los reportes recibidos desde el último informe*/
+/*(o desde el alta de la cuenta) y se envía por correo con EmailJS (ver correo.js).*/
 /*REGLA: solo se puede enviar 1 informe al día por empresa (evita el spam).*/
 /*Antes de enviar se pide confirmación en un pop-up.*/
 
@@ -16,7 +18,7 @@ async function cargar() {
     $empresas.innerHTML = emp.length ? emp.map((e) => `
       <tr>
         <td>${esc(e.nombre)}</td>
-        <td>${esc(e.dominios.join(', '))}</td>
+        <td>${esc(e.dominios.join(', ') || '—')}</td>
         <td>${esc(e.email)}</td>
         <td>${e.informeHoy
           ? `<button class="btn peq" type="button" disabled aria-label="Informe de ${esc(e.nombre)} ya enviado hoy">Enviado hoy</button>`
@@ -40,14 +42,15 @@ $empresas.addEventListener('click', async (e) => {
   const emp = empresas.find((x) => String(x.id) === b.dataset.id);
   const r = await dialogo({
     titulo: `¿Enviar el informe a ${emp.nombre}?`,
-    texto: `Se generará el informe de ciberseguridad y se enviará a ${emp.email}. Solo se puede enviar un informe al día a cada empresa.`,
+    texto: `Se generará el informe de actividad de sus servicios y se enviará a ${emp.email}. Solo se puede enviar un informe al día a cada empresa.`,
     textoOk: 'Enviar informe',
   });
   if (!r) return; /*canceló*/
   b.disabled = true; /*evita dobles clics*/
+  b.textContent = 'Enviando…';
   try {
-    await api.enviarInforme(emp.id);
-    mostrar($msg, 'exito', `Informe enviado correctamente a «${emp.nombre}».`);
+    const { email } = await api.enviarInforme(emp.id);
+    mostrar($msg, 'exito', `Informe enviado correctamente a «${emp.nombre}» (${email}).`);
     cargar();
   } catch (err) {
     mostrar($msg, 'error', err.message);

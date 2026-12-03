@@ -13,11 +13,8 @@ const parseId = (req) => {
   }
 };
 
-const datosValidos = (estado_descripcion, num_reportes) => {
-  if (estado_descripcion != null && (typeof estado_descripcion !== 'string' || estado_descripcion.length > 2048)) return false;
-  if (num_reportes != null && !Number.isInteger(num_reportes)) return false;
-  return true;
-};
+const descripcionValida = (estado_descripcion) =>
+  estado_descripcion == null || (typeof estado_descripcion === 'string' && estado_descripcion.length <= 2048);
 
 const getAll = async (_, res, next) => {
   try {
@@ -42,14 +39,14 @@ const getById = async (req, res, next) => {
 
 const create = async (req, res, next) => {
   try {
-    const { dominio_url, nombre_servicio, fecha_alta, estado_descripcion = null, num_reportes = null } = req.body;
+    const { dominio_url, nombre_servicio, fecha_alta, estado_descripcion = null } = req.body;
     if (dominio_url == null || nombre_servicio == null || fecha_alta == null) {
       return res.status(400).json({ error: 'dominio_url, nombre_servicio, fecha_alta son obligatorios' });
     }
-    if (!datosValidos(estado_descripcion, num_reportes)) {
-      return res.status(400).json({ error: 'estado_descripcion o num_reportes no válidos' });
+    if (!descripcionValida(estado_descripcion)) {
+      return res.status(400).json({ error: 'estado_descripcion no válido' });
     }
-    const created = await ServicioDAO.create(new ServicioVO({ dominio_url, nombre_servicio, fecha_alta, estado_descripcion, num_reportes }));
+    const created = await ServicioDAO.create(new ServicioVO({ dominio_url, nombre_servicio, fecha_alta, estado_descripcion }));
     res.status(201).json(created);
   } catch (err) {
     next(err);
@@ -61,14 +58,14 @@ const update = async (req, res, next) => {
     const id = parseId(req);
     if (id == null) return res.status(400).json({ error: 'Id no válido' });
 
-    const { dominio_url, nombre_servicio, fecha_alta, estado_descripcion = null, num_reportes = null } = req.body;
+    const { dominio_url, nombre_servicio, fecha_alta, estado_descripcion = null } = req.body;
     if (dominio_url == null || nombre_servicio == null || fecha_alta == null) {
       return res.status(400).json({ error: 'dominio_url, nombre_servicio, fecha_alta son obligatorios' });
     }
-    if (!datosValidos(estado_descripcion, num_reportes)) {
-      return res.status(400).json({ error: 'estado_descripcion o num_reportes no válidos' });
+    if (!descripcionValida(estado_descripcion)) {
+      return res.status(400).json({ error: 'estado_descripcion no válido' });
     }
-    const updated = await ServicioDAO.update(new ServicioVO({ id_servicio: id, dominio_url, nombre_servicio, fecha_alta, estado_descripcion, num_reportes }));
+    const updated = await ServicioDAO.update(new ServicioVO({ id_servicio: id, dominio_url, nombre_servicio, fecha_alta, estado_descripcion }));
     if (updated == null) return res.status(404).json({ error: 'No encontrado' });
     res.json(updated);
   } catch (err) {

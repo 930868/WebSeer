@@ -76,7 +76,7 @@ function mostrar(el, tipo, texto) {
   el.hidden = false;
 }
 
-/*Utilidades añadidas: fechas, gravedad, subnavegación de empresa y pop-ups*/
+/*Fechas cortas, gravedad, navegación del área de empresa y pop-ups*/
 
 /*"2026-09-28" -> "28/09/2026"*/
 function fechaCorta(iso) {
@@ -182,7 +182,7 @@ function dialogo({ titulo, texto = '', campos = [], textoOk = 'Confirmar', pelig
   });
 }
 
-/*Número con punto de millares como en el diseño: 12480 -> "12.480"*/
+/*Número con punto de millares: 12480 -> "12.480"*/
 function miles(n) {
   return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }

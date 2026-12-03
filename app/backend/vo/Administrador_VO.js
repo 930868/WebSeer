@@ -5,9 +5,8 @@ class AdministradorVO {
 
 	// Constructor de la clase. Utiliza filas para instanciar cualquier AdministradorVO
 	constructor(row = {}) {
-      const {id_admin = null, num_empresas_as = 0} = row ?? {}
+      const {id_admin = null} = row ?? {}
 	  this.id_admin = id_admin;
-	  this.num_empresas_as = num_empresas_as;
 	}
     
 	// Construye un Value Object a partir de una fila 
@@ -17,7 +16,7 @@ class AdministradorVO {
     
 	// Pasa el Value Object a JSON para serialización
 	toJSON() {
-	  return {id_admin: this.id_admin, num_empresas_as: this.num_empresas_as};
+	  return {id_admin: this.id_admin};
 	}
   }
     

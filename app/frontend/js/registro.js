@@ -15,7 +15,7 @@ form.addEventListener('submit', async (e) => {
   const clave = form.clave.value;
   const clave2 = form.clave2.value;
 
-  /*Validaciones en el navegador (el backend debe repetirlas)*/
+  /*Validaciones del formulario*/
   if (!USUARIO_RE.test(usuario)) {
     mostrar(error, 'error', 'El usuario debe tener entre 3 y 30 caracteres (letras, números, . - _).');
     form.usuario.focus();
@@ -39,7 +39,7 @@ form.addEventListener('submit', async (e) => {
   }
 
   try {
-    /*El usuario repetido lo detecta el backend (restricción UNIQUE) y devuelve un error 409*/
+    /*Si el correo ya está registrado, la base de datos rechaza el alta (restricción UNIQUE)*/
     await api.registro({ usuario, email, clave });
     await api.login(usuario, clave); /*entra directamente con la cuenta nueva*/
     location.href = '/';

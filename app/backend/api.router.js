@@ -14,6 +14,7 @@ const TipoReporteController = require('./controller/Tipo_reporte_Controller');
 const ReporteController = require('./controller/Reporte_Controller');
 const MetricaController = require('./controller/Metrica_Controller');
 const AvisoController = require('./controller/Aviso_Controller');
+const InformeController = require('./controller/Informe_Controller');
 
 const router = express.Router();
 
@@ -80,5 +81,10 @@ router.delete('/api/metricas/:id', MetricaController.remove);
 // Avisos a empresas (solo lectura: los crea el backend al recibir reportes)
 router.get('/api/avisos', AvisoController.getAll);
 router.get('/api/avisos/:id', AvisoController.getById);
+
+// Informes de actividad enviados a las empresas (el correo lo manda el navegador con EmailJS)
+router.get('/api/informes', InformeController.getAll);
+router.get('/api/informes/:id', InformeController.getById);
+router.post('/api/informes', InformeController.create);
 
 module.exports = router;
