@@ -65,7 +65,9 @@ CREATE TABLE sisinf_p3.empresa (
     nombre VARCHAR(150) NOT NULL,
     telefono VARCHAR(9),
     email_contacto VARCHAR(254) NOT NULL UNIQUE,
-    id_representante INTEGER REFERENCES sisinf_p3.usuario_comun(id_usuario)
+    id_representante INTEGER REFERENCES sisinf_p3.usuario_comun(id_usuario),
+    persona_contacto VARCHAR(100),   -- perfil de la empresa
+    email_avisos VARCHAR(254)        -- correo al que se envían los avisos
 );
 
 CREATE TABLE sisinf_p3.solicitud_asociacion (
@@ -76,6 +78,7 @@ CREATE TABLE sisinf_p3.solicitud_asociacion (
     estado VARCHAR(256),
     fecha_solicitud DATE,
     fecha_revision DATE,
+    notificaciones BOOLEAN NOT NULL DEFAULT TRUE,  -- avisos por correo de ese servicio
     CHECK (fecha_revision IS NULL OR fecha_revision >= fecha_solicitud)
 );
 
@@ -107,7 +110,6 @@ CREATE TABLE sisinf_p3.metrica (
     descripcion_estado TEXT,
     num_reportes INTEGER NOT NULL CHECK (num_reportes >= 0)
 );
-
 
 CREATE INDEX idx_solicitud_admin ON sisinf_p3.solicitud_asociacion(id_admin);
 CREATE INDEX idx_solicitud_empresa ON sisinf_p3.solicitud_asociacion(id_empresa);

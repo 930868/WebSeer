@@ -42,13 +42,13 @@ async function cargar() {
     if (d.ultimoAviso) {
       cajaAviso = `<div class="caja-aviso"><strong>Último aviso:</strong> hoy a las ${esc(horaCorta(d.ultimoAviso.fecha))} enviamos un correo a ${esc(d.ultimoAviso.email)} por acumulación de reportes críticos.</div>`;
     } else if (d.perfil && !d.perfil.avisosCriticos) {
-      cajaAviso = '<div class="caja-aviso neutra">Los avisos por correo están desactivados. Puedes activarlos en «Perfil y avisos».</div>';
+      cajaAviso = '<div class="caja-aviso neutra">Las notificaciones por correo de este servicio están desactivadas. Puedes activarlas en «Mi empresa» → «Gestionar servicios».</div>';
     } else {
       cajaAviso = '<div class="caja-aviso neutra">Todavía no se ha enviado ningún aviso.</div>';
     }
 
     $panel.innerHTML = `
-      ${subnavEmpresa(s.id, 'panel')}
+      ${subnavEmpresa(s.id)}
 
       <div class="cab-pagina">
         <div>

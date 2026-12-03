@@ -2,12 +2,16 @@
 /*1 usuario = 1 empresa (es su representante) · 1 empresa = varios servicios*/
 /*Vista A: el usuario aún no tiene empresa -> formulario de alta*/
 /*Vista B: "Mi empresa" -> a la izquierda el formulario para asociar servicios,*/
-/*a la derecha los datos de la empresa y debajo la lista de sus servicios*/
+/*a la derecha los datos de la empresa y los botones "Perfil" y "Gestionar servicios",*/
+/*y debajo la lista de sus solicitudes*/
 /*Vista C: confirmación "Solicitud enviada"*/
+/*Vista D: confirmación "Servicio eliminado"*/
 /*Las solicitudes las revisa un administrador.*/
 
 const $vista = document.getElementById('vista');
 const $msg = document.getElementById('msg');
+let empresaActual = null; /*empresa cargada (para el pop-up de perfil)*/
+let solicitudesActuales = []; /*sus solicitudes (para el pop-up de gestión de servicios)*/
 
 /*Estados posibles de una solicitud: [icono, texto, clase de color]*/
 const ESTADO_SOL = {
@@ -99,18 +103,28 @@ function vistaPanel(empresa, solicitudes) {
         <p class="nota-pie">Un administrador revisará tu solicitud antes de activarla.</p>
       </section>
 
-      <!--Derecha: datos de la empresa-->
-      <section class="tarjeta">
-        <h2>Datos de la empresa</h2>
-        <dl class="dl-ficha">
-          <dt>Empresa</dt><dd>${esc(empresa.nombre)}</dd>
-          <dt>Representante</dt><dd>${esc(empresa.representante || sesionActual().nombre)}</dd>
-          <dt>Fecha de registro</dt><dd>${esc(fechaCorta(empresa.fechaRegistro))}</dd>
-          <dt>Teléfono</dt><dd>${esc(empresa.telefono)}</dd>
-          <dt>Correo de contacto</dt><dd>${esc(empresa.email)}</dd>
-          <dt>Servicios asociados</dt><dd>${activos}</dd>
-        </dl>
-      </section>
+      <!--Derecha: datos de la empresa y botones de gestión-->
+      <div>
+        <section class="tarjeta">
+          <h2>Datos de la empresa</h2>
+          <dl class="dl-ficha">
+            <dt>Empresa</dt><dd>${esc(empresa.nombre)}</dd>
+            <dt>Representante</dt><dd>${esc(empresa.representante || sesionActual().nombre)}</dd>
+            <dt>Persona de contacto</dt><dd>${esc(empresa.personaContacto || '—')}</dd>
+            <dt>Teléfono</dt><dd>${esc(empresa.telefono || '—')}</dd>
+            <dt>Correo de contacto</dt><dd>${esc(empresa.email)}</dd>
+            <dt>Correo de avisos</dt><dd>${esc(empresa.emailAvisos || '—')}</dd>
+            <dt>Servicios asociados</dt><dd>${activos}</dd>
+          </dl>
+        </section>
+
+        <section class="tarjeta separado">
+          <h2>Gestión de la empresa</h2>
+          <p class="ayuda" style="margin-bottom:0">Edita el perfil de tu empresa o gestiona las notificaciones y los servicios asociados.</p>
+          <button type="button" class="btn block" id="abrir-perfil">Perfil</button>
+          <button type="button" class="btn sec block" id="abrir-gestion" style="margin-top:.6rem">Gestionar servicios</button>
+        </section>
+      </div>
     </div>
 
     <!--Abajo: todos los servicios de la empresa y el estado de sus solicitudes-->
@@ -147,10 +161,147 @@ function vistaConfirmacion(nombreServicio) {
   document.getElementById('volver-empresa').addEventListener('click', () => { $msg.hidden = true; cargar(); });
 }
 
+/*vista D, confirmación de servicio eliminado*/
+function vistaEliminado(nombreServicio) {
+  $vista.innerHTML = `
+    <section class="confirmacion" style="max-width:480px">
+      <div class="icono-ok" aria-hidden="true">✔</div>
+      <h1 tabindex="-1" id="titulo-ok">Servicio eliminado</h1>
+      <p class="ayuda">${esc(nombreServicio)} se ha eliminado de WebSeer junto con sus reportes y ya no recibirás sus avisos. Si quieres volver a darlo de alta, envía una nueva solicitud de asociación.</p>
+      <div class="botones-form">
+        <a class="btn blanco" href="/">Ir al inicio</a>
+        <button class="btn" type="button" id="volver-empresa">Volver a mi empresa</button>
+      </div>
+    </section>`;
+  document.getElementById('titulo-ok').focus();
+  document.getElementById('volver-empresa').addEventListener('click', () => { $msg.hidden = true; cargar(); });
+}
+
+/*Pop-up "Perfil": datos editables de la empresa*/
+async function abrirPerfil() {
+  const e = empresaActual;
+  const r = await dialogo({
+    titulo: 'Perfil de la empresa',
+    texto: 'Estos datos se usan para contactar contigo y para enviarte los avisos de tus servicios.',
+    campos: [
+      { nombre: 'nombre', etiqueta: 'Nombre de la empresa', valor: e.nombre, obligatorio: true, errorVacio: 'Escribe el nombre de la empresa.' },
+      { nombre: 'personaContacto', etiqueta: 'Persona de contacto', valor: e.personaContacto,
+        validar: (v) => (v.length > 100 ? 'Máximo 100 caracteres.' : '') },
+      { nombre: 'email', etiqueta: 'Correo de contacto de la empresa', tipo: 'email', valor: e.email, obligatorio: true,
+        errorVacio: 'Escribe el correo de contacto.', validar: (v) => (EMAIL_RE.test(v) ? '' : 'Introduce un correo electrónico válido.') },
+      { nombre: 'emailAvisos', etiqueta: 'Correo electrónico de avisos', tipo: 'email', valor: e.emailAvisos,
+        ayuda: 'Si lo dejas vacío, los avisos se envían al correo de contacto.',
+        validar: (v) => (EMAIL_RE.test(v) ? '' : 'Introduce un correo electrónico válido.') },
+      { nombre: 'telefono', etiqueta: 'Teléfono', tipo: 'tel', valor: e.telefono, placeholder: '+34 600 000 000',
+        validar: (v) => (TELEFONO_RE.test(v) ? '' : 'Introduce un teléfono válido (9 a 15 cifras).') },
+    ],
+    textoOk: 'Guardar cambios',
+    errorBanner: 'Revisa los campos marcados.',
+  });
+  if (!r) return; /*canceló*/
+  try {
+    await api.guardarPerfilEmpresa(e, r);
+    await cargar();
+    mostrar($msg, 'exito', 'Correcto: los cambios del perfil se han guardado.');
+  } catch (err) {
+    mostrar($msg, 'error', err.message);
+  }
+}
+
+/*Fila de la tabla del pop-up "Gestionar servicios" (solo servicios aprobados)*/
+function filaGestion(s) {
+  return `
+    <tr>
+      <td>${esc(s.servicio)}</td>
+      <td>${esc(s.dominio)}</td>
+      <td>${esc(fechaCorta(s.fecha))}</td>
+      <td>
+        <label class="interruptor" style="justify-content:flex-start">
+          <input type="checkbox" role="switch" data-notif="${esc(s.id)}"${s.notificaciones ? ' checked' : ''}
+            aria-label="Notificaciones de ${esc(s.servicio)}">
+          <span class="pista" aria-hidden="true"></span>
+          <span class="estado" id="notif-${esc(s.id)}">${s.notificaciones ? 'Activadas' : 'Desactivadas'}</span>
+        </label>
+      </td>
+      <td><button type="button" class="btn peq sec peligro-sec" data-eliminar="${esc(s.id)}"
+        aria-label="Eliminar ${esc(s.servicio)}">Eliminar</button></td>
+    </tr>`;
+}
+
+/*Pop-up "Gestionar servicios": notificaciones y eliminación de cada servicio aprobado*/
+function abrirGestion() {
+  const aprobados = solicitudesActuales.filter((s) => s.estado === 'aprobada' && s.idServicio);
+  const d = document.createElement('dialog');
+  d.className = 'modal modal-ancho';
+  d.setAttribute('aria-labelledby', 'gestion-titulo');
+  d.innerHTML = `
+    <h2 id="gestion-titulo">Gestionar servicios</h2>
+    <p class="ayuda">Activa o desactiva los avisos por correo de cada servicio, o elimínalo de WebSeer.</p>
+    <p id="gestion-msg" hidden role="alert"></p>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th scope="col">Servicio</th><th scope="col">Dominio</th><th scope="col">Solicitado</th><th scope="col">Notificaciones</th><th scope="col">Eliminar</th></tr></thead>
+        <tbody>${aprobados.length ? aprobados.map(filaGestion).join('')
+          : '<tr><td colspan="5">Todavía no tienes ningún servicio aprobado.</td></tr>'}</tbody>
+      </table>
+    </div>
+    <div class="botones-form"><button type="button" class="btn blanco" data-cerrar>Cerrar</button></div>`;
+  document.body.appendChild(d);
+  const $gmsg = d.querySelector('#gestion-msg');
+
+  /*Al cerrar se quita del DOM y se recarga la página para reflejar los cambios*/
+  d.addEventListener('close', () => { d.remove(); cargar(); });
+  d.querySelector('[data-cerrar]').addEventListener('click', () => d.close());
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+
+  /*Interruptor de notificaciones: se guarda al momento*/
+  d.addEventListener('change', async (e) => {
+    const id = e.target.dataset.notif;
+    if (!id) return;
+    const activadas = e.target.checked;
+    try {
+      await api.notificacionesServicio(id, activadas);
+      d.querySelector(`#notif-${id}`).textContent = activadas ? 'Activadas' : 'Desactivadas';
+      const s = solicitudesActuales.find((x) => String(x.id) === id);
+      if (s) s.notificaciones = activadas;
+      mostrar($gmsg, 'exito', `Correcto: notificaciones ${activadas ? 'activadas' : 'desactivadas'}.`);
+    } catch (err) {
+      e.target.checked = !activadas; /*se deshace el interruptor si falla*/
+      mostrar($gmsg, 'error', err.message);
+    }
+  });
+
+  /*Botón eliminar: pregunta si está seguro y, si confirma, elimina y muestra la confirmación*/
+  d.addEventListener('click', async (e) => {
+    const id = e.target.dataset?.eliminar;
+    if (!id) return;
+    const s = solicitudesActuales.find((x) => String(x.id) === id);
+    const r = await dialogo({
+      titulo: `¿Seguro que quieres eliminar «${s.servicio}»?`,
+      texto: 'Se borrarán el servicio y todos sus reportes de WebSeer. Esta acción no se puede deshacer.',
+      textoOk: 'Eliminar servicio',
+      peligro: true,
+    });
+    if (!r) return; /*canceló: se queda en la lista*/
+    try {
+      await api.eliminarServicio(s.idServicio);
+      d.remove(); /*se quita sin recargar, para enseñar la confirmación*/
+      vistaEliminado(s.servicio);
+    } catch (err) {
+      mostrar($gmsg, 'error', err.message);
+    }
+  });
+
+  d.showModal();
+  d.querySelector('[data-cerrar]').focus();
+}
+
 /*carga los datos y decide qué vista enseñar*/
 async function cargar() {
   try {
     const { empresa, solicitudes } = await api.miEmpresa();
+    empresaActual = empresa;
+    solicitudesActuales = solicitudes;
     if (empresa) { ponerPantalla(`Empresa: ${empresa.nombre}`); vistaPanel(empresa, solicitudes); }
     else vistaAlta();
   } catch (e) {
@@ -158,6 +309,12 @@ async function cargar() {
     mostrar($msg, 'error', e.message);
   }
 }
+
+/*botones "Perfil" y "Gestionar servicios"*/
+$vista.addEventListener('click', (e) => {
+  if (e.target.id === 'abrir-perfil') { $msg.hidden = true; abrirPerfil(); }
+  if (e.target.id === 'abrir-gestion') { $msg.hidden = true; abrirGestion(); }
+});
 
 /*envío de formularios (un solo listener para los dos)*/
 $vista.addEventListener('submit', async (e) => {

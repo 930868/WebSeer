@@ -26,6 +26,8 @@ function empresaDesdeApi(r) {
   return {
     id: r.id_empresa, nombre: r.nombre, telefono: r.telefono ?? '', email: r.email_contacto ?? '',
     fechaRegistro: r.fecha_registro ?? '', representante: r.representante ?? '',
+    idRepresentante: r.id_representante ?? null,
+    personaContacto: r.persona_contacto ?? '', emailAvisos: r.email_avisos ?? '',
   };
 }
 
@@ -45,6 +47,7 @@ function solicitudDesdeApi(r) {
     motivoRechazo: r.motivo_rechazo ?? '', motivoBaja: r.motivo_baja ?? '',
     empresa: r.empresa_nombre ?? '', email: r.empresa_email ?? '', telefono: r.empresa_telefono ?? '',
     representante: r.representante ?? '',
+    notificaciones: r.notificaciones !== false, /*avisos por correo de ese servicio*/
   };
 }
 
@@ -244,14 +247,33 @@ function empresaEnriquecida(e, ctx) {
 }
 
 /*Detalle compartido por el panel de empresa y la ficha de administración.
-  Perfil/avisos, umbral y avisos por correo no tienen tabla en esta BD:
-  se dejan vacíos o con sus valores por defecto, sin inventar datos.*/
+  El perfil (contacto y correo de avisos) es el de la empresa y las notificaciones
+  son las de la solicitud aprobada. El envío real de correos no está implementado:
+  avisos enviados y último aviso se dejan a 0 / vacío.*/
 function detalleServicio(id, ctx) {
   const fila = ctx.servicios.find((s) => igual(s.id_servicio, id));
   if (!fila) throw new Error('No encontrado');
   const servicio = datosServicio(fila, ctx);
   const aprobada = ctx.solicitudes.find((s) => igual(s.id_servicio, id) && s.estado === 'aprobada');
   const empresa = aprobada ? ctx.empresas.find((e) => igual(e.id_empresa, aprobada.id_empresa)) : null;
+  const perfil = empresa ? {
+    persona_contacto: empresa.persona_contacto, email_avisos: empresa.email_avisos, telefono: empresa.telefono,
+    avisos_criticos: aprobada.notificaciones !== false, resumen_semanal: false,
+  } : null;
+
+  /*Reportes críticos (gravedad alta) de la última hora y reportes de ayer hasta esta misma hora*/
+  const HORA = 60 * 60 * 1000;
+  const ahora = Date.now();
+  const inicioAyer = new Date();
+  inicioAyer.setHours(0, 0, 0, 0);
+  inicioAyer.setDate(inicioAyer.getDate() - 1);
+  const delServicio = ctx.reportes.filter((r) => igual(r.id_servicio, id));
+  const criticosHora = delServicio.filter((r) =>
+    tipoPorId(ctx.tipos, r.id_tipo)?.gravedad === 'alta' && ahora - new Date(r.fecha_hora).getTime() <= HORA).length;
+  const ayerHastaAhora = delServicio.filter((r) => {
+    const t = new Date(r.fecha_hora).getTime();
+    return t >= inicioAyer.getTime() && t <= ahora - 24 * HORA;
+  }).length;
   const ultimosReportes = ctx.reportes
     .filter((r) => igual(r.id_servicio, id))
     .sort((a, b) => String(b.fecha_hora).localeCompare(String(a.fecha_hora)))
@@ -265,9 +287,9 @@ function detalleServicio(id, ctx) {
   return detalleDesdeApi({
     servicio,
     empresa: empresa ? empresaEnriquecida(empresa, ctx) : null,
-    perfil: null,
-    reportes_ayer_hora: null,
-    reportes_criticos_hora: 0,
+    perfil,
+    reportes_ayer_hora: ayerHastaAhora,
+    reportes_criticos_hora: criticosHora,
     umbral_aviso: 10,
     avisos_hoy: 0,
     ultimo_aviso: null,
@@ -478,32 +500,30 @@ const api = Object.freeze({
     return solicitudDesdeApi(creada);
   },
 
-  /*El backend no tiene tabla de perfiles: solo se puede actualizar el nombre
-    del servicio (tabla Servicio); el resto de preferencias no tiene columna.*/
-  async guardarPerfil(id, perfil) {
-    const actual = await obtener('servicios', id);
-    return actualizar('servicios', id, {
-      dominio_url: actual.dominio_url,
-      nombre_servicio: perfil.nombre || actual.nombre_servicio,
-      fecha_alta: actual.fecha_alta,
-      estado_descripcion: actual.estado_descripcion,
-      num_reportes: actual.num_reportes,
+  /*Perfil de la empresa (pop-up "Perfil" de Mi empresa): datos de contacto y correo de avisos*/
+  async guardarPerfilEmpresa(empresa, { nombre, email, personaContacto, emailAvisos, telefono }) {
+    const guardada = await actualizar('empresas', empresa.id, {
+      nombre,
+      email_contacto: email,
+      telefono: telefonoBD(telefono),
+      id_representante: empresa.idRepresentante,
+      persona_contacto: personaContacto || null,
+      email_avisos: emailAvisos || null,
     });
+    return empresaDesdeApi(guardada);
   },
 
-  /*La baja se registra en Solicitud_Asociacion (estado 'baja').
-    El motivo no existe como columna en la BD.*/
-  async bajaServicio(id) {
-    const ctx = await cargarDatos();
-    const solicitud = ctx.solicitudes.find((s) => igual(s.id_servicio, id) && s.estado === 'aprobada');
-    if (!solicitud) throw new Error('No hay una solicitud aprobada para este servicio.');
-    return actualizar('solicitudes_asociacion', solicitud.id_solicitud, {
+  /*Activa o desactiva los avisos por correo de un servicio (columna notificaciones de su solicitud)*/
+  async notificacionesServicio(idSolicitud, activadas) {
+    const solicitud = await obtener('solicitudes_asociacion', idSolicitud);
+    return actualizar('solicitudes_asociacion', idSolicitud, {
       id_empresa: solicitud.id_empresa,
       id_servicio: solicitud.id_servicio,
       id_admin: solicitud.id_admin,
-      estado: 'baja',
+      estado: solicitud.estado,
       fecha_solicitud: soloFecha(solicitud.fecha_solicitud),
-      fecha_revision: hoyISO(),
+      fecha_revision: soloFecha(solicitud.fecha_revision),
+      notificaciones: activadas,
     });
   },
 

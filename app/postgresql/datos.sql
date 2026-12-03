@@ -63,28 +63,29 @@ INSERT INTO sisinf_p3.servicio (dominio_url, nombre_servicio, estado_descripcion
 -- ---------------------------------------------------------------------
 -- Empresas (1 representante = 1 empresa)
 -- ---------------------------------------------------------------------
-INSERT INTO sisinf_p3.empresa (nombre, telefono, email_contacto, id_representante)
-SELECT 'TechNova S.L.', '976123456', 'contacto@technova.es', id_usuario
+INSERT INTO sisinf_p3.empresa (nombre, telefono, email_contacto, id_representante, persona_contacto, email_avisos)
+SELECT 'TechNova S.L.', '976123456', 'contacto@technova.es', id_usuario, 'Marta Sánchez', 'avisos@technova.es'
 FROM sisinf_p3.usuario WHERE email = 'marta@technova.es';
 
-INSERT INTO sisinf_p3.empresa (nombre, telefono, email_contacto, id_representante)
-SELECT 'StreamPlus S.A.', '911234567', 'info@streamplus.es', id_usuario
+INSERT INTO sisinf_p3.empresa (nombre, telefono, email_contacto, id_representante, persona_contacto, email_avisos)
+SELECT 'StreamPlus S.A.', '911234567', 'info@streamplus.es', id_usuario, 'Jorge Torres', 'soporte@streamplus.es'
 FROM sisinf_p3.usuario WHERE email = 'jorge@streamplus.es';
 
 -- ---------------------------------------------------------------------
 -- Solicitudes de asociación (una de cada estado)
 -- ---------------------------------------------------------------------
-INSERT INTO sisinf_p3.solicitud_asociacion (id_empresa, id_servicio, id_admin, estado, fecha_solicitud, fecha_revision)
+INSERT INTO sisinf_p3.solicitud_asociacion (id_empresa, id_servicio, id_admin, estado, fecha_solicitud, fecha_revision, notificaciones)
 SELECT e.id_empresa, s.id_servicio,
        CASE WHEN x.estado = 'pendiente' THEN NULL ELSE a.id_admin END,
        x.estado, CURRENT_DATE - x.dias_sol,
-       CASE WHEN x.estado = 'pendiente' THEN NULL ELSE CURRENT_DATE - x.dias_rev END
+       CASE WHEN x.estado = 'pendiente' THEN NULL ELSE CURRENT_DATE - x.dias_rev END,
+       x.notificaciones
 FROM (VALUES
-    ('contacto@technova.es', 'technova.es',        'aprobada',  38, 36),
-    ('info@streamplus.es',   'streamplus.es',      'aprobada',  24, 22),
-    ('info@streamplus.es',   'beta.streamplus.es', 'rechazada',  9,  8),
-    ('contacto@technova.es', 'tiendaverde.es',     'pendiente',  2,  0)
-) AS x(email_empresa, dominio, estado, dias_sol, dias_rev)
+    ('contacto@technova.es', 'technova.es',        'aprobada',  38, 36, TRUE),
+    ('info@streamplus.es',   'streamplus.es',      'aprobada',  24, 22, FALSE),
+    ('info@streamplus.es',   'beta.streamplus.es', 'rechazada',  9,  8, TRUE),
+    ('contacto@technova.es', 'tiendaverde.es',     'pendiente',  2,  0, TRUE)
+) AS x(email_empresa, dominio, estado, dias_sol, dias_rev, notificaciones)
 JOIN sisinf_p3.empresa  e ON e.email_contacto = x.email_empresa
 JOIN sisinf_p3.servicio s ON s.dominio_url    = x.dominio
 CROSS JOIN (SELECT id_admin FROM sisinf_p3.administrador LIMIT 1) a;
@@ -127,9 +128,10 @@ hoy(dominio, n, tipo) AS (VALUES
     ('moodle.unizar.es',  3, 'Otro problema'),
     ('technova.es',       2, 'Mal rendimiento')
 )
+-- Repartidos entre las 00:00 de hoy y ahora, con más reportes en las últimas horas
 INSERT INTO sisinf_p3.reporte (id_usuario, id_servicio, id_tipo, fecha_hora)
 SELECT c.id_usuario, s.id_servicio, t.id_tipo,
-       now() - make_interval(mins => g * 5)
+       date_trunc('day', now()) + (now() - date_trunc('day', now())) * sqrt(g::numeric / (h.n + 1))
 FROM hoy h
 JOIN sisinf_p3.servicio s     ON s.dominio_url = h.dominio
 JOIN sisinf_p3.tipo_reporte t ON t.nombre      = h.tipo
