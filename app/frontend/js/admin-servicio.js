@@ -6,8 +6,8 @@ const $ficha = document.getElementById('ficha');
 const $msg = document.getElementById('msg');
 const idServicio = param('id');
 
-/*Texto "Activados / Desactivados" de las preferencias de avisos*/
-const onOff = (v) => (v ? 'Activados' : 'Desactivados');
+/*Texto "Activadas / Desactivadas" de las notificaciones*/
+const onOff = (v) => (v ? 'Activadas' : 'Desactivadas');
 
 /*Clase del cuadro de último aviso / frase de la valoración según el estado*/
 const FRASE_ESTADO = {
@@ -45,14 +45,13 @@ function tarjetaEmpresa(e) {
       <dl class="dl-ficha">
         <dt>Empresa</dt><dd>${esc(e.nombre)}</dd>
         <dt>Representante</dt><dd>${esc(e.representante)}</dd>
-        <dt>Fecha de registro</dt><dd>${esc(fechaCorta(e.fechaRegistro))}</dd>
-        <dt>Teléfono</dt><dd>${esc(e.telefono)}</dd>
+        <dt>Teléfono</dt><dd>${esc(e.telefono || '—')}</dd>
         <dt>Correo de contacto</dt><dd>${esc(e.email)}</dd>
       </dl>
     </section>`;
 }
 
-/*tarjeta "Perfil y avisos" (lo que configuró la empresa para este servicio)*/
+/*tarjeta "Perfil y avisos" (perfil de la empresa y notificaciones de este servicio)*/
 function tarjetaPerfil(p) {
   if (!p) {
     return `<section class="tarjeta separado"><h2>Perfil y avisos</h2>
@@ -64,9 +63,7 @@ function tarjetaPerfil(p) {
       <dl class="dl-ficha">
         <dt>Persona de contacto</dt><dd>${esc(p.personaContacto || '—')}</dd>
         <dt>Correo de avisos</dt><dd>${esc(p.emailAvisos || '—')}</dd>
-        <dt>Teléfono</dt><dd>${esc(p.telefono || '—')}</dd>
-        <dt>Avisos por reportes críticos</dt><dd>${onOff(p.avisosCriticos)}</dd>
-        <dt>Resumen semanal</dt><dd>${onOff(p.resumenSemanal)}</dd>
+        <dt>Notificaciones de este servicio</dt><dd>${onOff(p.avisosCriticos)}</dd>
       </dl>
     </section>`;
 }

@@ -1,8 +1,16 @@
 /*componentes.js — Cabecera y pie compartidos por todas las pantallas*/
 /*Uso: <ws-header rol="publico|admin|login"></ws-header> y <ws-footer></ws-footer>*/
 
-/*Logo de la marca: imagen con fondo transparente (/img/logo.png)*/
-const LOGO = '<img src="/img/logo.png" alt="" width="34" height="33">';
+/*Tema de color según la zona de la web: usuario (rojo), empresa (azul) o administración (negro).*/
+/*Se pone una clase en <html> y comun.css cambia los colores; el logo cambia con ella.*/
+const TEMA = location.pathname.startsWith('/admin') ? 'admin'
+  : location.pathname.startsWith('/empresa') ? 'empresa'
+  : 'usuario';
+if (TEMA !== 'usuario') document.documentElement.classList.add(`tema-${TEMA}`);
+
+/*Logo de la marca: imagen con fondo transparente, con el gorro y el iris del color de la zona*/
+const LOGOS = { usuario: '/img/logo.png', empresa: '/img/logo-azul.png', admin: '/img/logo-negro.png' };
+const LOGO = `<img src="${LOGOS[TEMA]}" alt="" width="34" height="33">`;
 
 /*Texto de pantalla que sale junto a la marca (distinto del texto del menú)*/
 /*Las pantallas con nombre dinámico lo completan luego con ponerPantalla()*/
@@ -15,7 +23,7 @@ const PANTALLA = {
   '/about': 'Contacta con nosotros',
   '/empresa': 'Área de empresa',
   '/empresa_servicio.html': 'Panel del servicio',
-  '/empresa-perfil': 'Perfil del servicio',
+  '/empresa-servicio': 'Panel del servicio',
   '/admin/': 'Acceso restringido',
   '/admin/resumen': 'Administración',
   '/admin/solicitudes': 'Revisión de asociaciones',
@@ -43,7 +51,7 @@ const PADRE = {
   '/servicio': '/',
   '/reportar': '/',
   '/empresa_servicio.html': '/empresa', /*panel de un servicio de la empresa*/
-  '/empresa-perfil': '/empresa', /*perfil y avisos de un servicio*/
+  '/empresa-servicio': '/empresa',
   '/admin/servicio': '/admin/servicios', /*ficha de un servicio en administración*/
 };
 

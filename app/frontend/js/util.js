@@ -94,15 +94,13 @@ function horaCorta(iso) {
 const GRAVEDAD_CRITICA = 3; /*a partir de 3 se considera crítico*/
 const etiquetaGravedad = (g) => (g >= GRAVEDAD_CRITICA ? 'Crítico' : 'Normal');
 
-/*Barra de secciones de un servicio de empresa: "← Mi empresa | Mi panel | Perfil y avisos"*/
-/*activa: 'panel' | 'perfil'*/
-function subnavEmpresa(id, activa) {
-  const enlace = (href, txt, clave) => `<a href="${href}"${clave === activa ? ' aria-current="page"' : ''}>${txt}</a>`;
+/*Barra de secciones de un servicio de empresa: "← Mi empresa | Mi panel"*/
+/*(el perfil y las notificaciones se gestionan desde Mi empresa)*/
+function subnavEmpresa(id) {
   return `
     <nav class="subnav" aria-label="Secciones del servicio">
       <a class="volver" href="/empresa">← Mi empresa</a>
-      ${enlace(`/empresa_servicio.html?id=${encodeURIComponent(id)}`, 'Mi panel', 'panel')}
-      ${enlace(`/empresa-perfil?id=${encodeURIComponent(id)}`, 'Perfil y avisos', 'perfil')}
+      <a href="/empresa_servicio.html?id=${encodeURIComponent(id)}" aria-current="page">Mi panel</a>
     </nav>`;
 }
 
@@ -110,8 +108,8 @@ function subnavEmpresa(id, activa) {
 /*Devuelve una promesa: null si se cancela, o un objeto { nombreCampo: valor } si se confirma.*/
 /*opciones:*/
 /*titulo, texto            -> cabecera y frase explicativa*/
-/*campos: [{ nombre, etiqueta, tipo:'textarea'|'text', placeholder, obligatorio,*/
-/*errorVacio, validar(valor) -> texto de error o '' }]*/
+/*campos: [{ nombre, etiqueta, tipo:'textarea'|'text'|'email'|'tel', valor, ayuda, placeholder,*/
+/*obligatorio, soloLectura, errorVacio, validar(valor) -> texto de error o '' }]*/
 /*textoOk, peligro         -> texto del botón de confirmar y si va en rojo oscuro*/
 /*errorBanner              -> mensaje rojo de arriba cuando falta un campo obligatorio*/
 function dialogo({ titulo, texto = '', campos = [], textoOk = 'Confirmar', peligro = false, errorBanner = '' }) {
@@ -122,10 +120,12 @@ function dialogo({ titulo, texto = '', campos = [], textoOk = 'Confirmar', pelig
 
     /*Un bloque etiqueta + campo + mensaje de error por cada campo pedido*/
     const filas = campos.map((c) => {
+      const comunes = `id="dlg-${c.nombre}" name="${c.nombre}" placeholder="${esc(c.placeholder || '')}"${c.soloLectura ? ' readonly' : ''}`;
       const control = c.tipo === 'textarea'
-        ? `<textarea id="dlg-${c.nombre}" name="${c.nombre}" rows="4" placeholder="${esc(c.placeholder || '')}"></textarea>`
-        : `<input id="dlg-${c.nombre}" name="${c.nombre}" type="text" placeholder="${esc(c.placeholder || '')}" autocomplete="off">`;
-      return `<label for="dlg-${c.nombre}">${esc(c.etiqueta)}</label>${control}<p class="error-campo" id="dlg-err-${c.nombre}" hidden></p>`;
+        ? `<textarea ${comunes} rows="4">${esc(c.valor || '')}</textarea>`
+        : `<input ${comunes} type="${c.tipo || 'text'}" value="${esc(c.valor || '')}" autocomplete="off">`;
+      const ayuda = c.ayuda ? `<p class="campo-ayuda">${esc(c.ayuda)}</p>` : '';
+      return `<label for="dlg-${c.nombre}">${esc(c.etiqueta)}</label>${control}${ayuda}<p class="error-campo" id="dlg-err-${c.nombre}" hidden></p>`;
     }).join('');
 
     d.innerHTML = `
@@ -179,7 +179,7 @@ function dialogo({ titulo, texto = '', campos = [], textoOk = 'Confirmar', pelig
     });
 
     d.showModal();
-    (form.querySelector('textarea, input') || d.querySelector('[data-cancelar]')).focus();
+    (form.querySelector('textarea:not([readonly]), input:not([readonly])') || d.querySelector('[data-cancelar]')).focus();
   });
 }
 

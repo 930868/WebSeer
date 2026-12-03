@@ -1,0 +1,38 @@
+/*temas.css — Colores de cada zona de WebSeer (lo importa comun.css)*/
+/*Usuario: rojo (los valores de :root en comun.css) · Empresa: azul · Administración: negro*/
+/*componentes.js pone la clase tema-empresa o tema-admin en <html> según la página.*/
+/*Se usa "html.tema-..." para que estas reglas ganen a las de comun.css.*/
+/*Los colores de estado (ok / aviso / error) y los botones de peligro NO cambian: tienen significado.*/
+
+/*Empresa: azul*/
+html.tema-empresa {
+  --rojo: #1d5bb8;            /*color principal*/
+  --rojo-hover: #174a96;      /*botón principal al pasar el ratón*/
+  --rojo-osc: #123a75;        /*pie de página y pestaña activa*/
+  --rojo-claro: #e8f0fb;      /*fondos suaves*/
+  --rojo-borde: #c4d7f2;
+}
+html.tema-empresa .btn-cab:hover { background: #e3ecf9; }
+html.tema-empresa .btn.sec:hover { background: #edf3fc; }
+html.tema-empresa .opcion:hover { background: #f2f6fd; }
+
+/*Administración: negro*/
+html.tema-admin {
+  --rojo: #262626;
+  --rojo-hover: #000000;
+  --rojo-osc: #000000;
+  --rojo-claro: #f0f0f0;
+  --rojo-borde: #d6d6d6;
+}
+html.tema-admin .btn-cab:hover { background: #e6e6e6; }
+html.tema-admin .btn.sec:hover { background: #f2f2f2; }
+html.tema-admin .opcion:hover { background: #f5f5f5; }
+
+/*Gráfico de línea (graficos.js): cuadrícula y puntos con el color de la zona*/
+html.tema-empresa .grafico line, html.tema-admin .grafico line { stroke: var(--rojo-borde); }
+html.tema-empresa .grafico circle, html.tema-admin .grafico circle { stroke: var(--rojo); }
+
+/*Pop-up ancho (tabla de "Gestionar servicios")*/
+dialog.modal.modal-ancho { width: min(760px, calc(100vw - 2rem)); }
+dialog.modal.modal-ancho td { vertical-align: middle; }
+dialog.modal.modal-ancho .interruptor { padding: 0; gap: .6rem; }
