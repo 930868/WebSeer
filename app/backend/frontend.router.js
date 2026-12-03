@@ -12,7 +12,7 @@ const view = (name) => (req, res) =>
 // Usuarios normales
 router.get('/about', view('about.html'));
 router.get('/empresa-perfil', view('empresa_perfil.html'));
-router.get('/empresa-servicio', view('empresa-servicio.html'));
+router.get('/empresa-servicio', view('empresa_servicio.html'));
 router.get('/empresa', view('empresa.html'));
 router.get('/login', view('login.html'));
 router.get('/registro', view('registro.html'));
