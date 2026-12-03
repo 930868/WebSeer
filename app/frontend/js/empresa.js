@@ -28,7 +28,7 @@ function vistaAlta() {
     <p class="ayuda">Al registrar tu empresa pasas a ser su representante y podrás solicitar que se asocien sus servicios a WebSeer.</p>
     <div class="about">
       <div>
-        <div class="beneficio"><strong>Avisos por correo</strong><span>Recibe un correo automático cuando se acumulen reportes críticos sobre tu servicio.</span></div>
+        <div class="beneficio"><strong>Avisos de incidencias</strong><span>Tu panel te avisa cuando tu servicio acumula muchos reportes en poco tiempo.</span></div>
         <div class="beneficio"><strong>Panel de empresa</strong><span>Consulta los reportes, las métricas y la valoración de tus servicios en un solo sitio.</span></div>
         <div class="beneficio"><strong>Sin coste</strong><span>La asociación con WebSeer es gratuita y revisada por un administrador.</span></div>
         <div class="beneficio destacado"><strong>¿Prefieres hablar con nosotros?</strong><span>contacto@webseer.com · Zaragoza, España</span></div>
@@ -113,7 +113,6 @@ function vistaPanel(empresa, solicitudes) {
             <dt>Persona de contacto</dt><dd>${esc(empresa.personaContacto || '—')}</dd>
             <dt>Teléfono</dt><dd>${esc(empresa.telefono || '—')}</dd>
             <dt>Correo de contacto</dt><dd>${esc(empresa.email)}</dd>
-            <dt>Correo de avisos</dt><dd>${esc(empresa.emailAvisos || '—')}</dd>
             <dt>Servicios asociados</dt><dd>${activos}</dd>
           </dl>
         </section>
@@ -149,7 +148,7 @@ function vistaConfirmacion(nombreServicio) {
       <div class="resumen" style="display:block">
         <strong>¿Qué ocurre ahora?</strong>
         <div class="paso-about" style="background:none;padding:.3rem 0;margin:.4rem 0 0"><span class="num" aria-hidden="true">1</span><span>Un administrador comprueba que los datos son correctos.</span></div>
-        <div class="paso-about" style="background:none;padding:.3rem 0;margin:0"><span class="num" aria-hidden="true">2</span><span>Te avisamos por correo del resultado de la revisión.</span></div>
+        <div class="paso-about" style="background:none;padding:.3rem 0;margin:0"><span class="num" aria-hidden="true">2</span><span>Si se rechaza, te enviamos el motivo por correo.</span></div>
         <div class="paso-about" style="background:none;padding:.3rem 0;margin:0"><span class="num" aria-hidden="true">3</span><span>Si se aprueba, el servicio aparece en «Mis servicios» y podrás ver su panel.</span></div>
       </div>
       <div class="botones-form">
@@ -182,16 +181,13 @@ async function abrirPerfil() {
   const e = empresaActual;
   const r = await dialogo({
     titulo: 'Perfil de la empresa',
-    texto: 'Estos datos se usan para contactar contigo y para enviarte los avisos de tus servicios.',
+    texto: 'Estos datos se usan para contactar contigo y para enviarte los informes de WebSeer.',
     campos: [
       { nombre: 'nombre', etiqueta: 'Nombre de la empresa', valor: e.nombre, obligatorio: true, errorVacio: 'Escribe el nombre de la empresa.' },
       { nombre: 'personaContacto', etiqueta: 'Persona de contacto', valor: e.personaContacto,
         validar: (v) => (v.length > 100 ? 'Máximo 100 caracteres.' : '') },
       { nombre: 'email', etiqueta: 'Correo de contacto de la empresa', tipo: 'email', valor: e.email, obligatorio: true,
         errorVacio: 'Escribe el correo de contacto.', validar: (v) => (EMAIL_RE.test(v) ? '' : 'Introduce un correo electrónico válido.') },
-      { nombre: 'emailAvisos', etiqueta: 'Correo electrónico de avisos', tipo: 'email', valor: e.emailAvisos,
-        ayuda: 'Si lo dejas vacío, los avisos se envían al correo de contacto.',
-        validar: (v) => (EMAIL_RE.test(v) ? '' : 'Introduce un correo electrónico válido.') },
       { nombre: 'telefono', etiqueta: 'Teléfono', tipo: 'tel', valor: e.telefono, placeholder: '+34 600 000 000',
         validar: (v) => (TELEFONO_RE.test(v) ? '' : 'Introduce un teléfono válido (9 a 15 cifras).') },
     ],
@@ -236,7 +232,7 @@ function abrirGestion() {
   d.setAttribute('aria-labelledby', 'gestion-titulo');
   d.innerHTML = `
     <h2 id="gestion-titulo">Gestionar servicios</h2>
-    <p class="ayuda">Activa o desactiva los avisos por correo de cada servicio, o elimínalo de WebSeer.</p>
+    <p class="ayuda">Activa o desactiva los avisos de cada servicio, o elimínalo de WebSeer.</p>
     <p id="gestion-msg" hidden role="alert"></p>
     <div class="tabla-wrap">
       <table>

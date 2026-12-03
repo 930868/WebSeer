@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reportar incidencia - WebSeer</title>
   <link rel="stylesheet" href="/css/comun.css">
-  <!--Página protegida: solo usuarios con sesión (si no, redirige a login.html)-->
+  <!--Página protegida: solo usuarios con sesión (si no, redirige a /login)-->
   <script src="/js/auth.js" data-requiere="comun"></script>
   <script src="/js/util.js" defer></script>
   <script src="/js/api.js" defer></script>
@@ -17,9 +17,9 @@
 
   <main id="contenido">
     <!--reportar.js pinta aquí, según el paso:-->
-<!--1) elegir el servicio (solo si se entra desde el menú principal)-->
-<!--2) elegir el tipo de incidencia-->
-<!--3) pantalla de confirmación-->
+    <!--1) elegir el servicio (solo si se entra desde el menú principal)-->
+    <!--2) elegir el tipo de incidencia-->
+    <!--3) pantalla de confirmación-->
     <div id="vista" aria-live="polite">Cargando…</div>
   </main>
 

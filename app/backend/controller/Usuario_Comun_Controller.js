@@ -36,14 +36,11 @@ const getById = async (req, res, next) => {
 
 const create = async (req, res, next) => {
   try {
-    const { id_usuario, telefono = null } = req.body;
+    const { id_usuario } = req.body;
     if (!Number.isInteger(id_usuario) || id_usuario <= 0) {
       return res.status(400).json({ error: 'id_usuario debe ser un entero positivo' });
     }
-    if (telefono != null && (typeof telefono !== 'string' || telefono.length > 9)) {
-      return res.status(400).json({ error: 'telefono debe ser texto de máximo 9 caracteres' });
-    }
-    const created = await UsuarioComunDAO.create(new UsuarioComunVO({ id_usuario, telefono }));
+    const created = await UsuarioComunDAO.create(new UsuarioComunVO({ id_usuario }));
     res.status(201).json(created);
   } catch (err) {
     next(err);
@@ -55,11 +52,7 @@ const update = async (req, res, next) => {
     const id = parseId(req);
     if (id == null) return res.status(400).json({ error: 'Id no válido' });
 
-    const { telefono = null } = req.body;
-    if (telefono != null && (typeof telefono !== 'string' || telefono.length > 9)) {
-      return res.status(400).json({ error: 'telefono debe ser texto de máximo 9 caracteres' });
-    }
-    const updated = await UsuarioComunDAO.update(new UsuarioComunVO({ id_usuario: id, telefono }));
+    const updated = await UsuarioComunDAO.update(new UsuarioComunVO({ id_usuario: id }));
     if (updated == null) return res.status(404).json({ error: 'No encontrado' });
     res.json(updated);
   } catch (err) {

@@ -9,26 +9,25 @@ class UsuarioComunDAO {
   
   // Devuelve la tabla entera
   static async findAll() {
-    const rows = await db.any('SELECT id_usuario, telefono FROM sisinf_p3.usuario_comun ORDER BY id_usuario');
+    const rows = await db.any('SELECT id_usuario FROM sisinf_p3.usuario_comun ORDER BY id_usuario');
     return rows.map(row => UsuarioComunVO.fromRow(row));
   }
 
   // Devuelve la fila con identificador "id_usuario"
   static async findById(id) {
-    const row = await db.oneOrNone('SELECT id_usuario, telefono FROM sisinf_p3.usuario_comun WHERE id_usuario = $1', [id]);
+    const row = await db.oneOrNone('SELECT id_usuario FROM sisinf_p3.usuario_comun WHERE id_usuario = $1', [id]);
     return UsuarioComunVO.fromRow(row);
   }
 
   // Recibe un UsuarioComunVO y lo introduce en la tabla usuario_comun
   static async create(vo) {
-    const row = await db.one('INSERT INTO sisinf_p3.usuario_comun (id_usuario, telefono) VALUES ($1, $2) RETURNING id_usuario, telefono', [vo.id_usuario, vo.telefono]);
+    const row = await db.one('INSERT INTO sisinf_p3.usuario_comun (id_usuario) VALUES ($1) RETURNING id_usuario', [vo.id_usuario]);
     return UsuarioComunVO.fromRow(row);
   }
 
-  // Devuelve el VO actualizado o null si no existe
+  // La tabla solo tiene la clave: devuelve el VO si existe o null si no existe
   static async update(vo) {
-    const row = await db.oneOrNone('UPDATE sisinf_p3.usuario_comun SET telefono = $1 WHERE id_usuario = $2 RETURNING id_usuario, telefono', [vo.telefono, vo.id_usuario]);
-    return UsuarioComunVO.fromRow(row);
+    return UsuarioComunDAO.findById(vo.id_usuario);
   }
 
   // Devuelve true si se eliminó alguna fila

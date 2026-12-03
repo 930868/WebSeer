@@ -8,6 +8,8 @@
   <!--Página protegida: solo administradores-->
   <script src="/js/auth.js" data-requiere="admin"></script>
   <script src="/js/util.js" defer></script>
+  <script src="/js/vendor/email.min.js" defer></script>
+  <script src="/js/correo.js" defer></script>
   <script src="/js/api.js" defer></script>
   <script src="/js/componentes.js" defer></script>
   <script src="/js/solicitudes.js" defer></script>
@@ -22,7 +24,8 @@
     <!--Mensaje de resultado al aprobar / rechazar-->
     <p id="msg" hidden role="alert"></p>
 
-    <!--Tabla de solicitudes (la rellena solicitudes.js). Rechazar abre un pop-up pidiendo el motivo-->
+    <!--Tabla de solicitudes (la rellena solicitudes.js). Rechazar abre un pop-up pidiendo el motivo,
+        que se envía por correo a la empresa-->
     <div class="tabla-wrap">
       <table>
         <caption>Solicitudes recibidas</caption>

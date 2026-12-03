@@ -1,6 +1,6 @@
 const BASE = '/api';
 
-/*Servicio: acepta tanto la respuesta completa como la actual de ServicioVO (5 columnas)*/
+/*Servicio con sus datos calculados -> objeto que usan las páginas*/
 function servicioDesdeApi(r) {
   return {
     id: r.id_servicio ?? r.id,
@@ -27,14 +27,14 @@ function empresaDesdeApi(r) {
     id: r.id_empresa, nombre: r.nombre, telefono: r.telefono ?? '', email: r.email_contacto ?? '',
     fechaRegistro: r.fecha_registro ?? '', representante: r.representante ?? '',
     idRepresentante: r.id_representante ?? null,
-    personaContacto: r.persona_contacto ?? '', emailAvisos: r.email_avisos ?? '',
+    personaContacto: r.persona_contacto ?? '',
   };
 }
 
-/*Perfil y avisos de un servicio de empresa*/
+/*Perfil de la empresa de un servicio y estado de sus notificaciones*/
 function perfilDesdeApi(r) {
   return r ? {
-    personaContacto: r.persona_contacto ?? '', emailAvisos: r.email_avisos ?? '', telefono: r.telefono ?? '',
+    personaContacto: r.persona_contacto ?? '', email: r.email_contacto ?? '', telefono: r.telefono ?? '',
     avisosCriticos: !!r.avisos_criticos, resumenSemanal: !!r.resumen_semanal,
   } : null;
 }
@@ -47,11 +47,11 @@ function solicitudDesdeApi(r) {
     motivoRechazo: r.motivo_rechazo ?? '', motivoBaja: r.motivo_baja ?? '',
     empresa: r.empresa_nombre ?? '', email: r.empresa_email ?? '', telefono: r.empresa_telefono ?? '',
     representante: r.representante ?? '',
-    notificaciones: r.notificaciones !== false, /*avisos por correo de ese servicio*/
+    notificaciones: r.notificaciones !== false, /*avisos de ese servicio activados o no*/
   };
 }
 
-/*Detalle de un servicio (lo usan el panel de la empresa, su perfil y la ficha de admin)*/
+/*Detalle de un servicio (panel de la empresa y ficha de admin)*/
 function detalleDesdeApi(r) {
   return {
     servicio: servicioDesdeApi(r.servicio),
@@ -124,7 +124,7 @@ async function http(ruta, opciones = {}) {
 
 const enc = encodeURIComponent;
 
-/*Operaciones genéricas sobre los recursos reales definidos en api.router.js*/
+/*Operaciones genéricas sobre los recursos definidos en api.router.js*/
 const RECURSOS = {
   administradores: 'id_admin',
   usuarios: 'id_usuario',
@@ -136,6 +136,8 @@ const RECURSOS = {
   tipos_reporte: 'id_tipo',
   reportes: 'id_reporte',
   metricas: 'id_metrica',
+  avisos: 'id_aviso',
+  informes: 'id_informe',
 };
 
 function listar(recurso) { return http(`/${recurso}`); }
@@ -175,8 +177,7 @@ async function cargarDatos() {
 /*Nombre de un tipo de reporte y gravedad asociada (tabla Tipos_Reporte)*/
 function tipoPorId(tipos, id) { return tipos.find((t) => igual(t.id_tipo, id)) ?? null; }
 
-/*Estado derivado de la gravedad de los reportes recibidos hoy.
-  Solo usa datos reales de Reporte + Tipo_Reporte.*/
+/*Estado del servicio según la gravedad de los reportes recibidos hoy (Reporte + Tipo_Reporte)*/
 function estadoDesdeReportes(reportesHoy, tipos) {
   const gravedades = reportesHoy.map((r) => tipoPorId(tipos, r.id_tipo)?.gravedad);
   if (gravedades.includes('alta')) return 'no_operativo';
@@ -184,9 +185,8 @@ function estadoDesdeReportes(reportesHoy, tipos) {
   return 'operativo';
 }
 
-/*Fila de servicio con los campos calculados a partir de las tablas reales.
-  Se conservan los nombres del backend para que servicioDesdeApi/detalleDesdeApi
-  puedan reutilizar los adaptadores que ya tenía api.js.*/
+/*Fila de servicio más los campos calculados a partir de reportes, métricas y solicitudes
+  (con los nombres de columna del backend, que luego traduce servicioDesdeApi)*/
 function datosServicio(r, ctx) {
   const reportes = ctx.reportes.filter((x) => igual(x.id_servicio, r.id_servicio));
   const hoy = hoyISO();
@@ -224,8 +224,8 @@ function datosServicio(r, ctx) {
   };
 }
 
-/*Solicitud con los datos de la empresa, el servicio y el representante (tablas reales).
-  mensaje, motivo_rechazo y motivo_baja no existen como columnas en la BD.*/
+/*Solicitud con los datos de la empresa, el servicio y el representante
+  (mensaje, motivo_rechazo y motivo_baja no se guardan en la BD)*/
 function solicitudEnriquecida(s, ctx) {
   const empresa = ctx.empresas.find((e) => igual(e.id_empresa, s.id_empresa));
   const servicio = ctx.servicios.find((x) => igual(x.id_servicio, s.id_servicio));
@@ -253,7 +253,7 @@ const UMBRAL_AVISO = 10;
 /*Detalle compartido por el panel de empresa y la ficha de administración.
   El perfil (contacto y correo de avisos) es el de la empresa y las notificaciones
   son las de la solicitud aprobada. Los avisos los registra el backend al recibir
-  reportes (tabla Aviso); el correo no se envía de verdad, queda registrado.*/
+  reportes (tabla Aviso).*/
 function detalleServicio(id, ctx) {
   const fila = ctx.servicios.find((s) => igual(s.id_servicio, id));
   if (!fila) throw new Error('No encontrado');
@@ -261,7 +261,7 @@ function detalleServicio(id, ctx) {
   const aprobada = ctx.solicitudes.find((s) => igual(s.id_servicio, id) && s.estado === 'aprobada');
   const empresa = aprobada ? ctx.empresas.find((e) => igual(e.id_empresa, aprobada.id_empresa)) : null;
   const perfil = empresa ? {
-    persona_contacto: empresa.persona_contacto, email_avisos: empresa.email_avisos, telefono: empresa.telefono,
+    persona_contacto: empresa.persona_contacto, email_contacto: empresa.email_contacto, telefono: empresa.telefono,
     avisos_criticos: aprobada.notificaciones !== false, resumen_semanal: false,
   } : null;
 
@@ -365,9 +365,8 @@ async function servicioPorDominio(dominio, nombre) {
   });
 }
 
-/*El backend no expone rutas /auth: la verificación se hace contra los datos
-  reales de la tabla Usuario (GET /api/usuarios), manteniendo la sesión en
-  sessionStorage que ya gestiona auth.js.*/
+/*Login: busca en la tabla Usuario (GET /api/usuarios) un usuario activo con ese nombre
+  o correo y esa contraseña. La sesión se guarda en sessionStorage (auth.js).*/
 async function usuarioPorCredenciales(usuario, clave) {
   const usuarios = await listar('usuarios');
   return usuarios.find((u) =>
@@ -380,10 +379,78 @@ async function sesionDesdeUsuario(u) {
   return sesionDesdeApi({ ...u, id_empresa: tieneEmpresa ? u.id_usuario : null });
 }
 
-/*Interfaz única de comunicación con el backend.
-  Todos los recursos y rutas existen en api.router.js; no se usan rutas inventadas.*/
+/*Fecha "3 de diciembre de 2026"*/
+const fechaLarga = (d) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/*Estadísticas de un servicio entre dos fechas (para el informe de actividad)*/
+function estadisticasServicio(idServicio, desde, hasta, ctx) {
+  const dentro = (f) => { const t = new Date(f).getTime(); return t >= desde.getTime() && t <= hasta.getTime(); };
+  const reportes = ctx.reportes.filter((r) => igual(r.id_servicio, idServicio) && dentro(r.fecha_hora));
+  const porTipo = ctx.tipos.map((t) => ({
+    nombre: t.nombre, cantidad: reportes.filter((r) => igual(r.id_tipo, t.id_tipo)).length,
+  }));
+  const porDia = new Map();
+  for (const r of reportes) {
+    const dia = fechaISO(new Date(r.fecha_hora));
+    porDia.set(dia, (porDia.get(dia) ?? 0) + 1);
+  }
+  const peor = [...porDia].sort((a, b) => b[1] - a[1])[0] ?? null;
+  const ultimo = reportes.reduce((m, r) => (!m || new Date(r.fecha_hora) > new Date(m.fecha_hora) ? r : m), null);
+  const avisos = ctx.avisos.filter((a) => igual(a.id_servicio, idServicio) && dentro(a.fecha_hora)).length;
+  const dias = Math.max(1, Math.round((hasta - desde) / 86400000));
+  return { total: reportes.length, porTipo, peor, ultimo, avisos, mediaDiaria: reportes.length / dias };
+}
+
+/*Asunto y cuerpo HTML del informe de actividad de una empresa*/
+function informeHtml(empresa, desde, hasta, ctx) {
+  const aprobadas = ctx.solicitudes.filter((s) => igual(s.id_empresa, empresa.id_empresa) && s.estado === 'aprobada');
+  const fila = (etiqueta, valor) => `
+    <tr><td style="padding:6px 10px;border-bottom:1px solid #eee;color:#6e6062">${etiqueta}</td>
+        <td style="padding:6px 10px;border-bottom:1px solid #eee;text-align:right"><strong>${valor}</strong></td></tr>`;
+  const ESTADO = { operativo: '● Operativo', rendimiento_bajo: '▲ Rendimiento bajo', no_operativo: '◆ No operativo' };
+
+  const bloques = aprobadas.map((sol) => {
+    const servicio = ctx.servicios.find((x) => igual(x.id_servicio, sol.id_servicio));
+    if (!servicio) return '';
+    const actual = datosServicio(servicio, ctx);
+    const e = estadisticasServicio(sol.id_servicio, desde, hasta, ctx);
+    const estrellas = Math.round(Number(actual.valoracion_estrellas) || 0);
+    return `
+      <div style="border:1px solid #e6dcdc;border-radius:8px;margin:0 0 16px;overflow:hidden">
+        <div style="background:#fbe9ea;padding:10px 14px">
+          <strong style="font-size:16px">${esc(servicio.nombre_servicio)}</strong>
+          <span style="color:#6e6062"> · ${esc(servicio.dominio_url)}</span>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:14px">
+          ${fila('Reportes recibidos en el periodo', e.total)}
+          ${e.porTipo.map((t) => fila(`&nbsp;&nbsp;· ${esc(t.nombre)}`, t.cantidad)).join('')}
+          ${fila('Media de reportes al día', e.mediaDiaria.toFixed(1).replace('.', ','))}
+          ${fila('Día con más reportes', e.peor ? `${fechaCorta(e.peor[0])} (${e.peor[1]})` : '—')}
+          ${fila('Último reporte', e.ultimo ? fechaHora(e.ultimo.fecha_hora) : '—')}
+          ${fila('Avisos por acumulación de reportes', e.avisos)}
+          ${fila('Estado actual', ESTADO[actual.estado] || ESTADO.operativo)}
+          ${fila('Valoración actual de WebSeer', `${'★'.repeat(estrellas)}${'☆'.repeat(5 - estrellas)} ${estrellas} / 5`)}
+        </table>
+      </div>`;
+  }).join('');
+
+  const contenido = `
+    <p>Hola, ${esc(empresa.nombre)}:</p>
+    <p>Este es el resumen de la actividad de tus servicios en WebSeer
+      <strong>del ${fechaLarga(desde)} al ${fechaLarga(hasta)}</strong>,
+      según los reportes enviados por los usuarios.</p>
+    ${bloques || '<p>Tu empresa todavía no tiene servicios aprobados en WebSeer.</p>'}
+    <p style="font-size:13px;color:#6e6062">Puedes consultar el detalle de cada servicio en tu panel de empresa de WebSeer.</p>`;
+
+  return {
+    asunto: `Informe de actividad WebSeer · ${empresa.nombre} · ${fechaCorta(hoyISO())}`,
+    html: htmlCorreo(`Informe de actividad de ${esc(empresa.nombre)}`, contenido),
+  };
+}
+
+/*Interfaz única de comunicación con el backend (rutas definidas en api.router.js)*/
 const api = Object.freeze({
-  /*CRUD genérico de las diez entidades del backend*/
+  /*CRUD genérico de las entidades del backend*/
   crud: Object.freeze({ recursos: RECURSOS, listar, obtener, crear, actualizar, eliminar }),
 
   async registro({ usuario, email, clave }) {
@@ -408,7 +475,7 @@ const api = Object.freeze({
     return sesion;
   },
 
-  /*No hay endpoint de logout en el backend: se cierra la sesión local*/
+  /*Cierra la sesión guardada en el navegador*/
   async logout() { borrarSesion(); },
 
   /*Comprueba que el usuario de la sesión sigue existiendo en la BD*/
@@ -516,20 +583,19 @@ const api = Object.freeze({
     return solicitudDesdeApi(creada);
   },
 
-  /*Perfil de la empresa (pop-up "Perfil" de Mi empresa): datos de contacto y correo de avisos*/
-  async guardarPerfilEmpresa(empresa, { nombre, email, personaContacto, emailAvisos, telefono }) {
+  /*Perfil de la empresa (pop-up "Perfil" de Mi empresa)*/
+  async guardarPerfilEmpresa(empresa, { nombre, email, personaContacto, telefono }) {
     const guardada = await actualizar('empresas', empresa.id, {
       nombre,
       email_contacto: email,
       telefono: telefonoBD(telefono),
       id_representante: empresa.idRepresentante,
       persona_contacto: personaContacto || null,
-      email_avisos: emailAvisos || null,
     });
     return empresaDesdeApi(guardada);
   },
 
-  /*Activa o desactiva los avisos por correo de un servicio (columna notificaciones de su solicitud)*/
+  /*Activa o desactiva los avisos de un servicio (columna notificaciones de su solicitud)*/
   async notificacionesServicio(idSolicitud, activadas) {
     const solicitud = await obtener('solicitudes_asociacion', idSolicitud);
     return actualizar('solicitudes_asociacion', idSolicitud, {
@@ -569,17 +635,40 @@ const api = Object.freeze({
     return ctx.solicitudes.map((s) => solicitudDesdeApi(solicitudEnriquecida(s, ctx)));
   },
 
+  /*Aprueba o rechaza una solicitud. Al rechazar se envía un correo a la empresa con el motivo.
+    Devuelve { correo: null | { enviado: true, email } | { enviado: false, error } }:
+    la solicitud se resuelve aunque el correo falle (por ejemplo, sin internet).*/
   async resolverSolicitud(id, estado, motivo = '') {
     const solicitud = await obtener('solicitudes_asociacion', id);
-    return actualizar('solicitudes_asociacion', id, {
+    await actualizar('solicitudes_asociacion', id, {
       id_empresa: solicitud.id_empresa,
       id_servicio: solicitud.id_servicio,
       id_admin: solicitud.id_admin,
       estado,
       fecha_solicitud: soloFecha(solicitud.fecha_solicitud),
-      /*motivo no existe como columna: el rechazo queda registrado en el estado*/
       fecha_revision: estado === 'pendiente' ? null : hoyISO(),
     });
+    if (estado !== 'rechazada') return { correo: null };
+
+    const [empresa, servicio] = await Promise.all([
+      obtener('empresas', solicitud.id_empresa), obtener('servicios', solicitud.id_servicio),
+    ]);
+    try {
+      await enviarCorreo({
+        para: empresa.email_contacto,
+        asunto: `Solicitud de asociación denegada · ${servicio.nombre_servicio}`,
+        html: htmlCorreo('Solicitud de asociación denegada', `
+          <p>Hola, ${esc(empresa.nombre)}:</p>
+          <p>Hemos revisado tu solicitud para asociar <strong>${esc(servicio.nombre_servicio)}</strong>
+            (${esc(servicio.dominio_url)}) a WebSeer y lamentablemente ha sido <strong>denegada</strong>.</p>
+          <p style="margin:16px 0 6px"><strong>Motivo indicado por el administrador:</strong></p>
+          <div style="background:#fbe9ea;border-left:4px solid #b81d33;padding:12px 14px;border-radius:4px">${textoAHtml(motivo)}</div>
+          <p style="margin-top:16px">Si corriges lo indicado, puedes enviar una nueva solicitud desde «Mi empresa».</p>`),
+      });
+      return { correo: { enviado: true, email: empresa.email_contacto } };
+    } catch (err) {
+      return { correo: { enviado: false, error: err.message } };
+    }
   },
 
   async crearServicio({ nombre, dominio }) {
@@ -606,24 +695,69 @@ const api = Object.freeze({
     return detalleServicio(id, await cargarDatos());
   },
 
+  /*Empresas con servicios aprobados para la página de Informes (informeHoy: ya se le envió hoy)*/
   async listarEmpresas() {
-    const ctx = await cargarDatos();
+    const [ctx, informes] = await Promise.all([cargarDatos(), listar('informes')]);
+    const hoy = hoyISO();
     return ctx.empresas.map((e) => {
       const dominios = ctx.solicitudes
         .filter((s) => igual(s.id_empresa, e.id_empresa) && s.estado === 'aprobada')
         .map((s) => normalizarDominio(ctx.servicios.find((x) => igual(x.id_servicio, s.id_servicio))?.dominio_url))
         .filter(Boolean);
       return {
-        id: e.id_empresa, nombre: e.nombre, email: e.email_contacto,
-        dominios, informeHoy: false, /*no hay tabla de informes en la BD*/
+        id: e.id_empresa, nombre: e.nombre, email: e.email_contacto, dominios,
+        informeHoy: informes.some((i) => igual(i.id_empresa, e.id_empresa) && fechaISO(new Date(i.fecha_hora)) === hoy),
       };
     });
   },
 
-  /*No existe la tabla Informe ni endpoint de envío en el backend.*/
-  async listarInformes() { return []; },
+  /*Historial de informes enviados (tabla Informe), del más reciente al más antiguo*/
+  async listarInformes() {
+    const [informes, empresas] = await Promise.all([listar('informes'), listar('empresas')]);
+    return informes.map((i) => ({
+      fecha: i.fecha_hora,
+      empresa: empresas.find((e) => igual(e.id_empresa, i.id_empresa))?.nombre ?? '—',
+      email: i.email,
+    }));
+  },
 
-  async enviarInforme() {
-    throw new Error('El backend no dispone del envío de informes (tabla/endpoint no implementado).');
+  /*Genera el informe de actividad de una empresa, lo envía por correo con EmailJS
+    y, si el correo sale bien, lo registra en la tabla Informe (uno al día por empresa).*/
+  async enviarInforme(idEmpresa) {
+    const [ctx, informes] = await Promise.all([cargarDatos(), listar('informes')]);
+    const empresa = ctx.empresas.find((e) => igual(e.id_empresa, idEmpresa));
+    if (!empresa) throw new Error('La empresa no existe.');
+    const hoy = hoyISO();
+    const previos = informes.filter((i) => igual(i.id_empresa, idEmpresa));
+    if (previos.some((i) => fechaISO(new Date(i.fecha_hora)) === hoy)) {
+      throw new Error('Ya se ha enviado un informe hoy a esta empresa.');
+    }
+
+    /*Periodo: desde el último informe o, si es el primero, desde el alta de la cuenta del representante*/
+    const representante = ctx.usuarios.find((u) => igual(u.id_usuario, empresa.id_representante));
+    const desde = previos.length
+      ? new Date(previos[0].fecha_hora)
+      : new Date(`${soloFecha(representante?.fecha_registro) ?? hoy}T00:00:00`);
+    const hasta = new Date();
+
+    const { asunto, html } = informeHtml(empresa, desde, hasta, ctx);
+    await enviarCorreo({ para: empresa.email_contacto, asunto, html });
+    await crear('informes', { id_empresa: Number(idEmpresa), email: empresa.email_contacto, desde: desde.toISOString() });
+    return { email: empresa.email_contacto };
+  },
+
+  /*Formulario de contacto (About Us): correo al buzón del grupo; "responder" va a quien escribió*/
+  async enviarContacto({ nombre, email, asunto, mensaje }) {
+    await enviarCorreo({
+      para: CORREO_CONFIG.contacto,
+      responderA: email,
+      asunto: `[Contacto WebSeer] ${asunto} · ${nombre}`,
+      html: htmlCorreo(`Nuevo mensaje de contacto: ${esc(asunto)}`, `
+        <p style="margin:0 0 4px"><strong>Nombre:</strong> ${esc(nombre)}</p>
+        <p style="margin:0 0 4px"><strong>Correo:</strong> <a href="mailto:${esc(email)}">${esc(email)}</a></p>
+        <p style="margin:0 0 14px"><strong>Asunto:</strong> ${esc(asunto)}</p>
+        <div style="background:#f6f1f1;padding:12px 14px;border-radius:6px">${textoAHtml(mensaje)}</div>
+        <p style="font-size:13px;color:#6e6062">Responde a este correo para contestar directamente a ${esc(nombre)}.</p>`),
+    });
   },
 });

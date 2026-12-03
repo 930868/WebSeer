@@ -1,10 +1,9 @@
 /*graficos.js — Gráficos compartidos (línea y rosco) dibujados con Chart.js*/
 /*Los usan: ficha pública, panel de la empresa, resumen y ficha de admin.*/
-/*Las páginas siguen llamando a graficoLinea() y roscoTipos(), que devuelven HTML:*/
-/*un contenedor con los datos y, dentro, un gráfico SVG sencillo de respaldo.*/
-/*Chart.js NO se descarga desde aquí: lo carga cada página con su propia etiqueta*/
-/*<script src="/js/vendor/chart.umd.js" defer></script>, antes de este archivo.*/
-/*Cada contenedor se cambia por un <canvas> de Chart.js; si Chart.js no estuviera, se queda el SVG.*/
+/*graficoLinea() y roscoTipos() devuelven HTML: un contenedor con los datos del gráfico*/
+/*y, dentro, un SVG sencillo de respaldo. Cada página carga Chart.js antes que este archivo*/
+/*(<script src="/js/vendor/chart.umd.js" defer>) y cada contenedor se cambia por un <canvas>*/
+/*de Chart.js; si Chart.js no estuviera disponible, se mantiene el SVG.*/
 
 /*Colores del rosco según el tipo de reporte (igual en todas las zonas: tienen significado)*/
 const COLOR_TIPO = { 'No operativo': '#b81d33', 'Mal rendimiento': '#cc7a00', 'Otro problema': '#2f6db5' };
@@ -78,7 +77,7 @@ function svgRosco(entradas, total) {
 }
 
 /*gráfico de línea*/
-/*puntos: [{ etiqueta, valor }]  (el segundo parámetro, el resumen, ya no se usa: se acepta para no cambiar las páginas)*/
+/*puntos: [{ etiqueta, valor }]*/
 function graficoLinea(puntos) {
   const datos = esc(JSON.stringify({ etiquetas: puntos.map((p) => p.etiqueta), valores: puntos.map((p) => p.valor) }));
   return `<div class="chart-caja chart-linea" data-grafico="linea" data-datos="${datos}">${svgLinea(puntos)}</div>`;

@@ -118,7 +118,6 @@ function servicio(etiqueta) {
     dominio_url: `https://${etiqueta}-${token}.example.test`,
     nombre_servicio: `Servicio ${etiqueta}`,
     estado_descripcion: 'Operativo',
-    num_reportes: 0,
     fecha_alta: '2026-11-01',
   };
 }
@@ -132,10 +131,10 @@ test('WebSeer: CRUD automatizado de las 10 entidades', { timeout: 150000 }, asyn
     const usuarioBase = await crearTemporal('usuarios', 'id_usuario', usuario('base'));
     const adminBase = await crearTemporal('usuarios', 'id_usuario', usuario('admin-base'));
     const comunBase = await crearTemporal('usuarios_comunes', 'id_usuario', {
-      id_usuario: usuarioBase.id_usuario, telefono: '600000001',
+      id_usuario: usuarioBase.id_usuario,
     });
     const administradorBase = await crearTemporal('administradores', 'id_admin', {
-      id_admin: adminBase.id_usuario, num_empresas_as: 0,
+      id_admin: adminBase.id_usuario,
     });
     const servicioBase = await crearTemporal('servicios', 'id_servicio', servicio('base'));
     const empresaBase = await crearTemporal('empresas', 'id_empresa', {
@@ -155,12 +154,13 @@ test('WebSeer: CRUD automatizado de las 10 entidades', { timeout: 150000 }, asyn
       });
     });
 
+    // administrador y usuario_comun solo tienen la clave: el PUT devuelve la misma fila
     await t.test('2. administradores: POST, GET, PUT, DELETE', async () => {
       const u = await crearTemporal('usuarios', 'id_usuario', usuario('admin-crud'));
       await comprobarCRUD({
         recurso: 'administradores', clave: 'id_admin',
-        nuevo: { id_admin: u.id_usuario, num_empresas_as: 0 },
-        cambios: { num_empresas_as: 3 },
+        nuevo: { id_admin: u.id_usuario },
+        cambios: { id_admin: u.id_usuario },
       });
     });
 
@@ -168,8 +168,8 @@ test('WebSeer: CRUD automatizado de las 10 entidades', { timeout: 150000 }, asyn
       const u = await crearTemporal('usuarios', 'id_usuario', usuario('comun-crud'));
       await comprobarCRUD({
         recurso: 'usuarios_comunes', clave: 'id_usuario',
-        nuevo: { id_usuario: u.id_usuario, telefono: '611111111' },
-        cambios: { telefono: '622222222' },
+        nuevo: { id_usuario: u.id_usuario },
+        cambios: { id_usuario: u.id_usuario },
       });
     });
 
@@ -199,7 +199,7 @@ test('WebSeer: CRUD automatizado de las 10 entidades', { timeout: 150000 }, asyn
       const nuevo = servicio('crud');
       await comprobarCRUD({
         recurso: 'servicios', clave: 'id_servicio', nuevo,
-        cambios: { ...nuevo, nombre_servicio: 'Servicio actualizado', num_reportes: 4 },
+        cambios: { ...nuevo, nombre_servicio: 'Servicio actualizado', estado_descripcion: 'Lento' },
       });
     });
 
@@ -235,13 +235,10 @@ test('WebSeer: CRUD automatizado de las 10 entidades', { timeout: 150000 }, asyn
     });
 
     await t.test('10. metricas: POST, GET, PUT, DELETE', async () => {
-      const nuevo = {
-        id_servicio: servicioBase.id_servicio, fecha_calculo: '2026-11-01',
-        estrellas: 3, descripcion_estado: 'En revisión', num_reportes: 1,
-      };
+      const nuevo = { id_servicio: servicioBase.id_servicio, fecha_calculo: '2026-11-01', estrellas: 3 };
       await comprobarCRUD({
         recurso: 'metricas', clave: 'id_metrica', nuevo,
-        cambios: { ...nuevo, estrellas: 5, descripcion_estado: 'Normal', num_reportes: 2 },
+        cambios: { ...nuevo, estrellas: 5 },
       });
     });
   } finally {

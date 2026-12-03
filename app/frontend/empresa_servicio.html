@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Panel del servicio - WebSeer</title>
   <link rel="stylesheet" href="/css/comun.css">
-  <!--Página protegida: solo usuarios con sesión (el backend comprueba además que el servicio sea de su empresa)-->
+  <!--Página protegida: solo usuarios con sesión-->
   <script src="/js/auth.js" data-requiere="comun"></script>
   <script src="/js/util.js" defer></script>
   <script src="/js/vendor/chart.umd.js" defer></script>
@@ -18,7 +18,7 @@
   <ws-header rol="publico"></ws-header>
 
   <main id="contenido">
-    <!--empresa-servicio.js pinta aquí pestañas, cifras, gráficos, últimos reportes y último aviso-->
+    <!--empresa-servicio.js pinta aquí las cifras, los gráficos, los últimos reportes y el último aviso-->
     <div id="panel" aria-live="polite">Cargando…</div>
   </main>
 

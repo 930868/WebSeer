@@ -9,26 +9,25 @@ class AdministradorDAO {
   
   // Devuelve la tabla entera
   static async findAll() {
-    const rows = await db.any('SELECT id_admin, num_empresas_as FROM sisinf_p3.administrador ORDER BY id_admin');
+    const rows = await db.any('SELECT id_admin FROM sisinf_p3.administrador ORDER BY id_admin');
     return rows.map(row => AdministradorVO.fromRow(row));
   }
 
   // Devuelve la fila con identificador "id_admin"
   static async findById(id) {
-    const row = await db.oneOrNone('SELECT id_admin, num_empresas_as FROM sisinf_p3.administrador WHERE id_admin = $1', [id]);
+    const row = await db.oneOrNone('SELECT id_admin FROM sisinf_p3.administrador WHERE id_admin = $1', [id]);
     return AdministradorVO.fromRow(row);
   }
 
   // Recibe un AdministradorVO y lo introduce en la tabla administrador
   static async create(vo) {
-    const row = await db.one('INSERT INTO sisinf_p3.administrador (id_admin, num_empresas_as) VALUES ($1, COALESCE($2, 0)) RETURNING id_admin, num_empresas_as', [vo.id_admin, vo.num_empresas_as]);
+    const row = await db.one('INSERT INTO sisinf_p3.administrador (id_admin) VALUES ($1) RETURNING id_admin', [vo.id_admin]);
     return AdministradorVO.fromRow(row);
   }
 
-  // Devuelve el VO actualizado o null si no existe
+  // La tabla solo tiene la clave: devuelve el VO si existe o null si no existe
   static async update(vo) {
-    const row = await db.oneOrNone('UPDATE sisinf_p3.administrador SET num_empresas_as = COALESCE($1, num_empresas_as) WHERE id_admin = $2 RETURNING id_admin, num_empresas_as', [vo.num_empresas_as, vo.id_admin]);
-    return AdministradorVO.fromRow(row);
+    return AdministradorDAO.findById(vo.id_admin);
   }
 
   // Devuelve true si se eliminó alguna fila

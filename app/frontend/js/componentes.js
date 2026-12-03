@@ -2,7 +2,7 @@
 /*Uso: <ws-header rol="publico|admin|login"></ws-header> y <ws-footer></ws-footer>*/
 
 /*Tema de color según la zona de la web: usuario (rojo), empresa (azul) o administración (negro).*/
-/*Se pone una clase en <html> y comun.css cambia los colores; el logo cambia con ella.*/
+/*Se pone una clase en <html> y temas.css cambia los colores; el logo cambia con ella.*/
 const TEMA = location.pathname.startsWith('/admin') ? 'admin'
   : location.pathname.startsWith('/empresa') ? 'empresa'
   : 'usuario';
